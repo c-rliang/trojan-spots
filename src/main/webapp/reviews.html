@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Reviews | Trojan Spots</title>
+	<link rel="stylesheet" href="css/reviews.css">
+</head>
+<!-- "View All Reviews" page: reviews.html?locationID=3 -->
+<body class="ts-page">
+	<header class="ts-topbar">
+		<div class="ts-brand">Trojan Spots<small>USC Campus Review Platform</small></div>
+		<a href="map.html">Explore</a>
+	</header>
+
+	<main class="ts-page-body">
+		<a class="ts-back" href="map.html">← Back to Explore</a>
+		<h1 class="ts-page-title" id="location-name">Reviews</h1>
+		<section id="reviews"></section>
+	</main>
+
+	<script src="js/reviews.js"></script>
+	<script>
+		(function () {
+			var params = new URLSearchParams(window.location.search);
+			var locationID = params.get("locationID");
+			var container = document.getElementById("reviews");
+			if (!locationID) {
+				container.textContent = "No location selected. Go back to the map and pick a spot.";
+				return;
+			}
+			var title = document.getElementById("location-name");
+			// Show the location's name once the reviews load
+			fetch("api/reviews?locationID=" + encodeURIComponent(locationID))
+				.then(function (res) { return res.json(); })
+				.then(function (data) {
+					if (data.locationName) {
+						title.textContent = data.locationName;
+						document.title = data.locationName + " Reviews | Trojan Spots";
+					}
+				})
+				.catch(function () {});
+			TrojanReviews.mount(container, locationID);
+		})();
+	</script>
+</body>
+</html>
