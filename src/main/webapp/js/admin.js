@@ -1,22 +1,4 @@
-//TEMPORARY location data, for testing code, delete later
-let locationRequests = [
-    {
-        requestID: 1,
-        name: "Trojan Grounds",
-        address: "3607 Trousdale Pkwy",
-        locationType: "Cafe",
-        description: "Coffee shop and study location near campus."
-    },
-    {
-        requestID: 2,
-        name: "Sample Study Room",
-        address: "USC Campus",
-        locationType: "Study Spot",
-        description: "Quiet indoor study area for students."
-    }
-];
-
-
+let locationRequests = [];
 let locations = [
     {
         locationID: 1,
@@ -34,28 +16,17 @@ let locations = [
     }
 ];
 
-
 let reviews = [
     {
         reviewID: 1,
         userID: 1,
-        username: "Natalie",
+        username: "evelyn",
         locationID: 1,
         locationName: "Ministry of Coffee",
         starRating: 5,
         comment: "Great coffee and a nice place to study."
-    },
-    {
-        reviewID: 2,
-        userID: 2,
-        username: "tommy",
-        locationID: 2,
-        locationName: "Leavey Library",
-        starRating: 4,
-        comment: "Usually quiet and has plenty of study space."
     }
 ];
-
 
 // tab navigation -------------------------------------------
 
@@ -81,7 +52,6 @@ tabButtons.forEach((button) => {
     });
 });
 
-
 // location requests ----------------------------------------
 
 function displayLocationRequests() {
@@ -90,132 +60,144 @@ function displayLocationRequests() {
     const requestCount = document.getElementById("request-count");
 
     requestList.innerHTML = "";
-    requestCount.textContent = `${locationRequests.length} Pending`;
+    requestCount.textContent =`${locationRequests.length} Pending`;
 
     if (locationRequests.length === 0) {
-        requestList.innerHTML ="<p>There are currently no pending location requests.</p>";
+        requestList.innerHTML = "<p>There are currently no pending location requests.</p>";
         return;
     }
 
-    // Create a card for every request
+
     locationRequests.forEach((request) => {
+
         const card = document.createElement("div");
         card.className = "admin-card";
         card.innerHTML = `
-		<div class="card-info">
-            <h3>${request.name}</h3>
-            <p>
-                <span class="label">Address:</span>
-                ${request.address}
-            </p>
-            <p>
-                <span class="label">Description:</span>
-                ${request.description}
-            </p>
-            <span class="tag">${request.locationType}</span>
-        </div>
+            <div class="card-info">
+                <h3>${request.locationName}</h3>
+                <p>
+                    <span class="label">Submitted by:</span>
+                    ${request.requesterUsername}
+                </p>
+                <p>
+                    <span class="label">Address:</span>
+                    ${request.address},
+                    ${request.city},
+                    ${request.state}
+                    ${request.zipcode}
+                </p>
+                <p>
+                    <span class="label">Type:</span>
+                    ${request.locationTypes.join(", ")}
+                </p>
+                <p>
+                    <span class="label">Status:</span>
+                    ${request.reviewStatus}
+                </p>
+            </div>
 
-        <div class="card-actions">
-            <button
-                class="approve-button"
-                onclick="approveRequest(${request.requestID})">
-                Approve
-            </button>
+            <div class="card-actions">
+                <button
+                    class="approve-button"
+                    onclick="approveRequest(${request.requestID})">
+                    Approve
+                </button>
 
-            <button
-                class="danger-button"
-                onclick="denyRequest(${request.requestID})">
-                Deny
-            </button>
-        </div>
+                <button
+                    class="danger-button"
+                    onclick="denyRequest(${request.requestID})">
+                    Deny
+                </button>
+            </div>
         `;
+
         requestList.appendChild(card);
     });
 }
 
 
 // approve location reqs ------------------------------
+async function approveRequest(requestID) {
+    const request = locationRequests.find(
+        request => request.requestID === requestID
+    );
 
-function approveRequest(requestID) {
-
-    const request = locationRequests.find(request => request.requestID === requestID);
     if (!request) {
         return;
     }
 
-    const confirmed = confirm(`Approve ${request.name} and add it to Trojan Spots?`);
+    const confirmed = confirm(`Approve ${request.locationName} and add it to Trojan Spots?`);
+
     if (!confirmed) {
         return;
     }
-	
-    const newLocation = {
 
-        locationID: Date.now(),
-        name: request.name,
-        address: request.address,
-        locationType: request.locationType,
-        averageRating: 0
-    };
+    if (request.latitude == null || request.longitude == null) {
+        alert("This request does not have map coordinates yet and cannot be approved.");
+        return;
+    }
 
-    locations.push(newLocation);
-
-    locationRequests = locationRequests.filter(
-        request => request.requestID !== requestID
-    );
-
-    displayLocationRequests();
-    displayLocations();
-    alert(`${request.name} was approved and added.`);
-
-
-    /*
-        BACKEND VERSION LATER:
-
-        await fetch(
-            `/locationRequests?requestID=${requestID}`,
-            {
-                method: "PUT",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    action: "approve"
-                })
-            }
+    try {
+        const response = await fetch("locationRequests", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                requestID: requestID,
+                action: "approve",
+                latitude: request.latitude,
+                longitude: request.longitude
+            })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message);
+        }
+        alert(`${request.locationName} was approved.`);
+        await loadLocationRequests();
+    } 
+	catch (error) {
+        console.error(error);
+        alert(error.message || "Unable to approve location request."
         );
-    */
+    }
 }
 
 // deny location req ------------------------------------
-
-function denyRequest(requestID) {
-
-    const request = locationRequests.find(request => request.requestID === requestID);
-    if (!request) {
-        return;
-    }
-
-    const confirmed = confirm(`Are you sure you want to deny ${request.name}?`);
+async function denyRequest(requestID) {
+    const confirmed = confirm(
+        "Are you sure you want to deny this location request?"
+    );
+	
     if (!confirmed) {
         return;
     }
 
-    locationRequests = locationRequests.filter(request => request.requestID !== requestID);
-    displayLocationRequests();
+    try {
+        const response = await fetch("locationRequests", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                requestID: requestID,
+                action: "reject"
+            })
+        });
 
+        const data = await response.json();
 
-    /*
-        BACKEND VERSION LATER:
+        if (!response.ok) {
+            throw new Error(data.message);
+        }
+        await loadLocationRequests();
 
-        await fetch(
-            `/locationRequests?requestID=${requestID}`,
-            {
-                method: "DELETE"
-            }
-        );
-    */
+    } 
+	catch (error) {
+        console.error(error);
+        alert(error.message || "Unable to deny location request.");
+    }
 }
 
 
@@ -236,7 +218,7 @@ function displayLocations(locationList = locations) {
         const card = document.createElement("div");
         card.className = "admin-card";
         card.innerHTML = `
-            <div class="card-info">
+	<div class="card-info">
                 <h3>${location.name}</h3>
                 <p>
                     <span class="label">Address:</span>
@@ -386,7 +368,7 @@ function deleteLocation(locationID) {
     */
 }
 
-// reviews
+// reviews -------------------------------------------------------
 
 function displayReviews(reviewList = reviews) {
 
@@ -482,7 +464,24 @@ function deleteReview(reviewID) {
     */
 }
 
+// load location requests from backend ---------------------------------
+async function loadLocationRequests() {
+	
+    try {
+        const response = await fetch("locationRequests");
+        if (!response.ok) {
+            throw new Error("Could not load location requests.");
+        }
+
+        locationRequests = await response.json();
+        displayLocationRequests();
+    }
+    catch (error) {
+        console.error(error);
+    }
+}
+
 //init page load
-displayLocationRequests();
+loadLocationRequests();
 displayLocations();
 displayReviews();
