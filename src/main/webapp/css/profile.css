@@ -428,3 +428,146 @@ button {
         font-size: 16px;
     }
 }
+
+/* styling for add location */
+.request-location-button {
+    background-color: #ffdf70;
+    color: #990000;
+
+    border: none;
+    border-radius: 18px;
+
+    padding: 14px 25px;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.request-location-button:hover {
+    background-color: #ffcc33;
+}
+
+.request-modal {
+    position: fixed;
+    inset: 0;
+
+    background-color: rgba(0, 0, 0, 0.5);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+
+.request-modal.hidden {
+    display: none;
+}
+
+.request-modal-content {
+    width: 600px;
+    max-width: 90%;
+
+    max-height: 90vh;
+    overflow-y: auto;
+
+    background-color: white;
+
+    padding: 30px;
+
+    border-radius: 12px;
+}
+
+.request-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 10px;
+}
+
+.request-modal-header h2 {
+    color: #990000;
+}
+
+.close-modal-button {
+    background: none;
+    border: none;
+
+    font-size: 30px;
+
+    cursor: pointer;
+}
+
+#locationRequestForm {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    margin-top: 20px;
+}
+
+#locationRequestForm label {
+    margin-top: 10px;
+
+    font-weight: bold;
+}
+
+#locationRequestForm input,
+#locationRequestForm select {
+    padding: 12px;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.request-form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr;
+
+    gap: 12px;
+}
+
+.request-form-row div {
+    display: flex;
+    flex-direction: column;
+}
+
+.request-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.cancel-request-button,
+.submit-request-button {
+    border: none;
+    border-radius: 6px;
+
+    padding: 12px 20px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.cancel-request-button {
+    background-color: #ffdf70;
+    color: #990000;
+}
+
+.submit-request-button {
+    background-color: #990000;
+    color: white;
+}
+
+#requestMessage {
+    min-height: 18px;
+    color: #990000;
+}

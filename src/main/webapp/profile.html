@@ -7,6 +7,7 @@
     <title>My Profile | Trojan Spots</title>
     <link rel="stylesheet" href="css/profile.css">
     <script src="js/profile.js" defer></script>
+    <script src="js/locationRequests.js" defer></script>
 </head>
 
 <body>
@@ -23,8 +24,11 @@
         </div>
 
         <nav class="nav-links">
+		   	<button type="button" id="requestLocationButton" class="request-location-button">
+		        + Add Location
+		    </button>
             <a href="map.html" class="nav-button">Explore</a>
-
+			
             <div class="nav-profile">
                 <div class="small-avatar" id="navAvatar">E</div>
                 <span id="navUsername">Evelyn</span>
@@ -141,6 +145,82 @@
         </section>
 
     </main>
+    
+	<!-- add location popup -->
+	<div id="locationRequestModal" class="request-modal hidden">
+	    <div class="request-modal-content">
+	        <div class="request-modal-header">
+	            <h2>Request a New Location</h2>
+	            <button
+	                type="button"
+	                id="closeRequestModal"
+	                class="close-modal-button">
+	                &times;
+	            </button>
+	        </div>
+	
+	        <p>
+	            Suggest a USC campus location to be added to Trojan Spots.
+	        </p>
+	
+	        <form id="locationRequestForm">
+	            <label for="requestLocationName"> Location Name</label>
+	            <input type="text" id="requestLocationName" required>
+	            <label for="requestAddress">Address</label>
+	
+	            <input type="text" id="requestAddress" required>
+	            <div class="request-form-row">
+	                <div>
+	                    <label for="requestCity">City</label>
+	                    <input type="text" id="requestCity" value="Los Angeles" readonly>
+	                </div>
+	
+	                <div>
+	                    <label for="requestState">State</label>
+	                    <input type="text" id="requestState" value="CA" readonly>
+	                </div>
+	                <div>
+	                    <label for="requestZipcode">Zip Code</label>
+	                    <input
+						    type="text"
+						    id="requestZipcode"
+						    pattern="[0-9]{5}"
+						    maxlength="5"
+						    inputmode="numeric"
+						    required>
+	                </div>
+	            </div>
+	            
+	            <label for="requestLocationType">Location Type</label>
+	            <select id="requestLocationType" required>
+	                <option value="">Select a location type</option>
+	                <option value="Restaurant">Restaurant</option>
+	                <option value="Study Spot">Study Spot</option>
+	                <option value="Cafe">Cafe</option>
+	            </select>
+	            
+	            <label for="requestImageURL">Image URL</label>
+	            <input type="url" id="requestImageURL" required>
 
+	            <p id="requestMessage"></p>
+	
+	            <div class="request-modal-actions">
+	                <button
+	                    type="button"
+	                    id="cancelRequestButton"
+	                    class="cancel-request-button">
+	                    Cancel
+	                </button>
+	
+	                <button
+	                    type="submit"
+	                    class="submit-request-button">
+	                    Submit Request
+	                </button>
+	            </div>
+	
+	        </form>
+	    </div>
+	</div>
 </body>
 </html>
