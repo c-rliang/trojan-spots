@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Trojan Spots</title>
+    <link rel="stylesheet" href="css/profile.css">
+    <script src="js/profile.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="images/Trojan Spots.png" alt="Trojan Spots Logo" class="logo">
+
+            <div class="brand-text">
+                <h1>Trojan Spots</h1>
+                <p>USC Campus Review Platform</p>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+            <a href="map.html" class="nav-button">Explore</a>
+
+            <div class="nav-profile">
+                <div class="small-avatar" id="navAvatar">E</div>
+                <span id="navUsername">Evelyn</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Campus Banner -->
+    <div class="profile-banner"></div>
+
+    <!-- Profile Information -->
+    <section class="profile-header">
+
+        <div class="profile-avatar" id="profileAvatar">
+            E
+        </div>
+
+        <div class="profile-info">
+            <h2 id="profileUsername">Evelyn</h2>
+            <p id="profileStatus">USC Student</p>
+        </div>
+
+    </section>
+
+    <!-- Main Profile Content -->
+    <main class="profile-container">
+
+        <!-- Navigation Tabs -->
+        <div class="profile-tabs">
+
+            <button class="tab-button active" data-tab="favorites">
+                Favorites
+            </button>
+
+            <button class="tab-button" data-tab="reviews">
+                My Reviews
+            </button>
+
+            <button class="tab-button" data-tab="settings">
+                Account Settings
+            </button>
+
+        </div>
+
+        <!-- Favorites Tab -->
+        <section id="favorites" class="tab-content active">
+
+            <h2>Favorites (<span id="favoriteCount">0</span>)</h2>
+
+            <div id="favoritesList">
+                <p>You have not saved any locations yet.</p>
+            </div>
+
+        </section>
+
+        <!-- My Reviews Tab -->
+        <section id="reviews" class="tab-content">
+
+            <h2>My Reviews (<span id="reviewCount">0</span>)</h2>
+
+            <div id="reviewsList">
+                <p>You have not submitted any reviews yet.</p>
+            </div>
+
+        </section>
+
+        <!-- Account Settings Tab -->
+        <section id="settings" class="tab-content">
+
+            <div class="account-settings">
+
+                <div class="settings-row">
+                    <label for="usernameInput">Username:</label>
+
+                    <input type="text"
+                           id="usernameInput"
+                           value="Evelyn"
+                           readonly>
+
+                    <button type="button"
+                            id="editUsernameButton"
+                            class="edit-button">
+                        Edit
+                    </button>
+                </div>
+
+                <div class="settings-row">
+                    <label for="emailInput">USC Email:</label>
+
+                    <input type="email"
+                           id="emailInput"
+                           readonly>
+                </div>
+
+                <div class="settings-row">
+                    <label for="passwordInput">Password:</label>
+
+                    <input type="password"
+                           id="passwordInput"
+                           placeholder="********"
+                           readonly>
+
+                    <button type="button"
+                            id="editPasswordButton"
+                            class="edit-button">
+                        Edit
+                    </button>
+                </div>
+
+                <p id="settingsMessage" role="status"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
