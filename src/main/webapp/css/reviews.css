@@ -1,0 +1,363 @@
+/* Reviews section, review form pop-up and "All Reviews" page.
+   Colors follow the Trojan Spots mockups (cardinal header, gold panels). */
+:root {
+	--ts-cardinal: #8c1d18;
+	--ts-cardinal-dark: #6e1612;
+	--ts-gold: #f7d774;
+	--ts-gold-light: #fdf1c7;
+	--ts-cream: #fffaf0;
+	--ts-star: #f2b705;
+	--ts-text: #222;
+	--ts-muted: #6b6b6b;
+	--ts-danger: #b3261e;
+}
+
+.ts-reviews {
+	font-family: "Helvetica Neue", Arial, sans-serif;
+	color: var(--ts-text);
+}
+
+.ts-reviews-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 8px;
+}
+
+.ts-reviews-header h2 {
+	margin: 0;
+	font-size: 1.4rem;
+}
+
+.ts-average {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+.ts-average .ts-count {
+	font-size: 0.95rem;
+	font-weight: 400;
+	color: var(--ts-muted);
+}
+
+.ts-stars {
+	color: var(--ts-star);
+	letter-spacing: 1px;
+	white-space: nowrap;
+}
+
+.ts-stars .ts-star-empty {
+	color: #d8d2c0;
+}
+
+.ts-sort {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.9rem;
+}
+
+.ts-sort select {
+	padding: 4px 8px;
+	border: 1px solid var(--ts-cardinal);
+	border-radius: 6px;
+	background: var(--ts-cream);
+	font: inherit;
+}
+
+.ts-view-all {
+	color: var(--ts-cardinal);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.ts-view-all:hover {
+	text-decoration: underline;
+}
+
+.ts-review-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.ts-review {
+	background: var(--ts-cream);
+	border: 1px solid #e3d6a8;
+	border-radius: 10px;
+	padding: 12px 14px;
+}
+
+.ts-review-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.ts-review-author {
+	font-weight: 700;
+}
+
+.ts-review-time {
+	font-size: 0.8rem;
+	color: var(--ts-muted);
+}
+
+.ts-review-text {
+	margin: 8px 0 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.ts-review-actions {
+	display: flex;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.ts-empty {
+	color: var(--ts-muted);
+	font-style: italic;
+	padding: 8px 0;
+}
+
+.ts-btn {
+	border: none;
+	border-radius: 999px;
+	padding: 8px 18px;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ts-btn-primary {
+	background: var(--ts-cardinal);
+	color: #fff;
+}
+
+.ts-btn-primary:hover {
+	background: var(--ts-cardinal-dark);
+}
+
+.ts-btn-primary:disabled {
+	background: #b9a5a3;
+	cursor: not-allowed;
+}
+
+.ts-btn-secondary {
+	background: var(--ts-gold);
+	color: var(--ts-text);
+}
+
+.ts-btn-small {
+	padding: 4px 12px;
+	font-size: 0.85rem;
+}
+
+.ts-btn-danger {
+	background: transparent;
+	color: var(--ts-danger);
+	border: 1px solid var(--ts-danger);
+}
+
+.ts-write-row {
+	display: flex;
+	justify-content: center;
+	margin-top: 14px;
+}
+
+.ts-message {
+	margin: 8px 0;
+	padding: 8px 12px;
+	border-radius: 8px;
+	font-size: 0.9rem;
+}
+
+.ts-message-error {
+	background: #fde7e5;
+	color: var(--ts-danger);
+}
+
+.ts-message-info {
+	background: var(--ts-gold-light);
+}
+
+/* ----- pop-up form ----- */
+.ts-modal-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.45);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 1000;
+	padding: 16px;
+}
+
+.ts-modal {
+	background: #fff;
+	border-radius: 14px;
+	width: min(480px, 100%);
+	padding: 20px 22px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+	font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.ts-modal h3 {
+	margin: 0 0 4px;
+	color: var(--ts-cardinal);
+}
+
+.ts-modal .ts-modal-location {
+	margin: 0 0 14px;
+	color: var(--ts-muted);
+}
+
+.ts-star-picker {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 4px;
+	border: none;
+	padding: 0;
+}
+
+.ts-star-picker legend {
+	font-weight: 600;
+	margin-bottom: 4px;
+	padding: 0;
+}
+
+.ts-star-picker button {
+	background: none;
+	border: none;
+	font-size: 2rem;
+	line-height: 1;
+	cursor: pointer;
+	color: #d8d2c0;
+	padding: 0 2px;
+}
+
+.ts-star-picker button.ts-on {
+	color: var(--ts-star);
+}
+
+.ts-star-picker button:focus-visible {
+	outline: 2px solid var(--ts-cardinal);
+	border-radius: 4px;
+}
+
+.ts-modal label.ts-label {
+	display: block;
+	font-weight: 600;
+	margin: 12px 0 4px;
+}
+
+.ts-modal textarea {
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 120px;
+	padding: 10px;
+	border: 1px solid #cfc6aa;
+	border-radius: 8px;
+	font: inherit;
+	resize: vertical;
+}
+
+.ts-counter {
+	text-align: right;
+	font-size: 0.8rem;
+	color: var(--ts-muted);
+	margin-top: 2px;
+}
+
+.ts-counter.ts-over {
+	color: var(--ts-danger);
+	font-weight: 700;
+}
+
+.ts-modal-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+/* ----- profile "My reviews" rows ----- */
+.ts-my-review {
+	display: grid;
+	grid-template-columns: 1fr auto auto;
+	align-items: center;
+	gap: 12px;
+}
+
+.ts-my-review .ts-place {
+	font-weight: 700;
+}
+
+/* ----- standalone All Reviews page ----- */
+.ts-page {
+	margin: 0;
+	font-family: "Helvetica Neue", Arial, sans-serif;
+	background: var(--ts-gold);
+	min-height: 100vh;
+}
+
+.ts-topbar {
+	background: var(--ts-cardinal);
+	color: #fff;
+	padding: 16px 28px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.ts-topbar .ts-brand {
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+.ts-topbar .ts-brand small {
+	display: block;
+	font-size: 0.95rem;
+	font-weight: 400;
+}
+
+.ts-topbar a {
+	color: var(--ts-cardinal);
+	background: var(--ts-gold);
+	padding: 8px 18px;
+	border-radius: 999px;
+	text-decoration: none;
+	font-weight: 700;
+}
+
+.ts-page-body {
+	max-width: 760px;
+	margin: 24px auto;
+	background: var(--ts-gold-light);
+	border-radius: 14px;
+	padding: 20px 24px 28px;
+}
+
+.ts-back {
+	color: var(--ts-cardinal);
+	font-weight: 700;
+	text-decoration: none;
+	display: inline-block;
+	margin-bottom: 10px;
+}
+
+.ts-page-title {
+	margin: 0 0 4px;
+	font-size: 1.8rem;
+}

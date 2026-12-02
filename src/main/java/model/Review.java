@@ -46,4 +46,13 @@ public class Review {
 	public String getLocationName() { return locationName; }
 	public void setLocationName(String locationName) { this.locationName = locationName; }
 
+	// Used before allowing an edit or delete (see Detailed Design: belongsToUser)
+	public boolean belongsToUser(int userID) { return this.userID == userID; }
+
+	// True when the review was changed after it was first posted
+	public boolean isEdited() {
+		return postedTime != null && updatedTime != null
+				&& updatedTime.getTime() - postedTime.getTime() > 1000;
+	}
+
 }

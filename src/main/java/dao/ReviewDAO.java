@@ -21,17 +21,69 @@ public class ReviewDAO {
 			+ "JOIN Users u ON r.UserID = u.UserID "
 			+ "JOIN Locations l ON r.LocationID = l.LocationID ";
 
-	// Saves the review, its tags and its photos together, then updates the location's average rating.
+	// Saves the review, then updates the location's average rating and review count in the same transaction.
+	// Returns the new ReviewID, or -1 if the insert did not produce one.
 	public int add(int userID, int locationID, int starRating, String reviewText) throws SQLException {
-        String sql = "INSERT INTO Reviews (UserID, LocationID, starRating, reviewText) VALUES (?, ?, ?, ?)";
-		try (Connection conn = DatabaseConnection.getConnection();
-        PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setInt(1, userID);
-            stmt.setInt(2, locationID);
-            stmt.setInt(3, starRating);
-            stmt.setString(4, reviewText);
-            try (ResultSet keys = stmt.getGeneratedKeys()) {
-                return keys.next() ? keys.getInt(1) : -1;
+		String sql = "INSERT INTO Reviews (UserID, LocationID, starRating, reviewText) VALUES (?, ?, ?, ?)";
+		try (Connection conn = DatabaseConnection.getConnection()) {
+			conn.setAutoCommit(false);
+			try {
+				int newID = -1;
+				try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+					stmt.setInt(1, userID);
+					stmt.setInt(2, locationID);
+					stmt.setInt(3, starRating);
+					stmt.setString(4, reviewText);
+					stmt.executeUpdate();
+					try (ResultSet keys = stmt.getGeneratedKeys()) {
+						if (keys.next()) {
+							newID = keys.getInt(1);
+						}
+					}
+				}
+				refreshRating(conn, locationID);
+				conn.commit();
+				return newID;
+			} catch (SQLException e) {
+				conn.rollback();
+				throw e;
+			}
+		}
+	}
+
+	// Only the review's author can edit it. Returns false if the review does not exist or belongs to someone else.
+	public boolean update(int reviewID, int requesterID, int starRating, String reviewText) throws SQLException {
+		try (Connection conn = DatabaseConnection.getConnection()) {
+			conn.setAutoCommit(false);
+			try {
+				int locationID = -1;
+				try (PreparedStatement stmt = conn.prepareStatement(
+						"SELECT LocationID FROM Reviews WHERE ReviewID = ? AND UserID = ?")) {
+					stmt.setInt(1, reviewID);
+					stmt.setInt(2, requesterID);
+					try (ResultSet rs = stmt.executeQuery()) {
+						if (rs.next()) {
+							locationID = rs.getInt(1);
+						}
+					}
+				}
+				if (locationID == -1) {
+					conn.rollback();
+					return false;
+				}
+				try (PreparedStatement stmt = conn.prepareStatement(
+						"UPDATE Reviews SET starRating = ?, reviewText = ? WHERE ReviewID = ?")) {
+					stmt.setInt(1, starRating);
+					stmt.setString(2, reviewText);
+					stmt.setInt(3, reviewID);
+					stmt.executeUpdate();
+				}
+				refreshRating(conn, locationID);
+				conn.commit();
+				return true;
+			} catch (SQLException e) {
+				conn.rollback();
+				throw e;
 			}
 		}
 	}
