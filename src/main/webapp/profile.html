@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Trojan Spots</title>
+    <link rel="stylesheet" href="css/profile.css">
+    <script src="js/profile.js" defer></script>
+    <script src="js/locationRequests.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="images/Trojan Spots.png" alt="Trojan Spots Logo" class="logo">
+
+            <div class="brand-text">
+                <h1>Trojan Spots</h1>
+                <p>USC Campus Review Platform</p>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+		   	<button type="button" id="requestLocationButton" class="request-location-button">
+		        + Add Location
+		    </button>
+            <a href="map.html" class="nav-button">Explore</a>
+			
+            <div class="nav-profile">
+                <div class="small-avatar" id="navAvatar">E</div>
+                <span id="navUsername">Evelyn</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Campus Banner -->
+    <div class="profile-banner"></div>
+
+    <!-- Profile Information -->
+    <section class="profile-header">
+
+        <div class="profile-avatar" id="profileAvatar">
+            E
+        </div>
+
+        <div class="profile-info">
+            <h2 id="profileUsername">Evelyn</h2>
+            <p id="profileStatus">USC Student</p>
+        </div>
+
+    </section>
+
+    <!-- Main Profile Content -->
+    <main class="profile-container">
+
+        <!-- Navigation Tabs -->
+        <div class="profile-tabs">
+
+            <button class="tab-button active" data-tab="favorites">
+                Favorites
+            </button>
+
+            <button class="tab-button" data-tab="reviews">
+                My Reviews
+            </button>
+
+            <button class="tab-button" data-tab="settings">
+                Account Settings
+            </button>
+
+        </div>
+
+        <!-- Favorites Tab -->
+        <section id="favorites" class="tab-content active">
+
+            <h2>Favorites (<span id="favoriteCount">0</span>)</h2>
+
+            <div id="favoritesList">
+                <p>You have not saved any locations yet.</p>
+            </div>
+
+        </section>
+
+        <!-- My Reviews Tab -->
+        <section id="reviews" class="tab-content">
+
+            <h2>My Reviews (<span id="reviewCount">0</span>)</h2>
+
+            <div id="reviewsList">
+                <p>You have not submitted any reviews yet.</p>
+            </div>
+
+        </section>
+
+        <!-- Account Settings Tab -->
+        <section id="settings" class="tab-content">
+
+            <div class="account-settings">
+
+                <div class="settings-row">
+                    <label for="usernameInput">Username:</label>
+
+                    <input type="text"
+                           id="usernameInput"
+                           value="Evelyn"
+                           readonly>
+
+                    <button type="button"
+                            id="editUsernameButton"
+                            class="edit-button">
+                        Edit
+                    </button>
+                </div>
+
+                <div class="settings-row">
+                    <label for="emailInput">USC Email:</label>
+
+                    <input type="email"
+                           id="emailInput"
+                           readonly>
+                </div>
+
+                <div class="settings-row">
+                    <label for="passwordInput">Password:</label>
+
+                    <input type="password"
+                           id="passwordInput"
+                           placeholder="********"
+                           readonly>
+
+                    <button type="button"
+                            id="editPasswordButton"
+                            class="edit-button">
+                        Edit
+                    </button>
+                </div>
+
+                <p id="settingsMessage" role="status"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+    
+	<!-- add location popup -->
+	<div id="locationRequestModal" class="request-modal hidden">
+	    <div class="request-modal-content">
+	        <div class="request-modal-header">
+	            <h2>Request a New Location</h2>
+	            <button
+	                type="button"
+	                id="closeRequestModal"
+	                class="close-modal-button">
+	                &times;
+	            </button>
+	        </div>
+	
+	        <p>
+	            Suggest a USC campus location to be added to Trojan Spots.
+	        </p>
+	
+	        <form id="locationRequestForm">
+	            <label for="requestLocationName"> Location Name</label>
+	            <input type="text" id="requestLocationName" required>
+	            <label for="requestAddress">Address</label>
+	
+	            <input type="text" id="requestAddress" required>
+	            <div class="request-form-row">
+	                <div>
+	                    <label for="requestCity">City</label>
+	                    <input type="text" id="requestCity" value="Los Angeles" readonly>
+	                </div>
+	
+	                <div>
+	                    <label for="requestState">State</label>
+	                    <input type="text" id="requestState" value="CA" readonly>
+	                </div>
+	                <div>
+	                    <label for="requestZipcode">Zip Code</label>
+	                    <input
+						    type="text"
+						    id="requestZipcode"
+						    pattern="[0-9]{5}"
+						    maxlength="5"
+						    inputmode="numeric"
+						    required>
+	                </div>
+	            </div>
+	            
+	            <label for="requestLocationType">Location Type</label>
+	            <select id="requestLocationType" required>
+	                <option value="">Select a location type</option>
+	                <option value="Restaurant">Restaurant</option>
+	                <option value="Study Spot">Study Spot</option>
+	                <option value="Cafe">Cafe</option>
+	            </select>
+	            
+	            <label for="requestImageURL">Image URL</label>
+	            <input type="url" id="requestImageURL" required>
+
+	            <p id="requestMessage"></p>
+	
+	            <div class="request-modal-actions">
+	                <button
+	                    type="button"
+	                    id="cancelRequestButton"
+	                    class="cancel-request-button">
+	                    Cancel
+	                </button>
+	
+	                <button
+	                    type="submit"
+	                    class="submit-request-button">
+	                    Submit Request
+	                </button>
+	            </div>
+	
+	        </form>
+	    </div>
+	</div>
+</body>
+</html>
