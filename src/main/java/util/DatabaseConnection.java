@@ -15,7 +15,7 @@ public class DatabaseConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection("jdbc:mysql://localhost/TrojanSpots?user=root&password=Adieno2628");
+        return DriverManager.getConnection("jdbc:mysql://localhost/TrojanSpots?user=root&password=...");
     }
     
 }
