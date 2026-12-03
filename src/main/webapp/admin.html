@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Trojan Spots - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+<!-- --------------------header------------------------- -->
+    <header class="navbar">
+        <div class="brand">
+            <img src="assets/logo.png" alt="Trojan Spots Logo" class="logo">
+            <div>
+                <h1>Trojan Spots</h1>
+                <p>USC Campus Review Platform</p>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <a href="map.html" class="nav-button">
+			    <img
+			        src="assets/location.png"
+			        class="explore-icon-img">
+			    <span>Explore</span>
+			</a>
+            <div class="admin-profile">
+                <div class="profile-circle">A</div>
+                <div>
+                    <strong>Admin</strong>
+                    <span>Administrator</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- --------------------banner------------------------- -->
+    <section class="banner"></section>
+
+
+    <!-- --------------------admin info------------------------- -->
+    <section class="admin-header">
+        <div class="large-profile-circle">A</div>
+        <div>
+            <h2>Admin Dashboard</h2>
+            <p>Manage Trojan Spots</p>
+        </div>
+    </section>
+
+    <!-- --------------------tabs------------------------- -->
+    <nav class="admin-tabs">
+        <button
+            class="tab-button active"
+            data-tab="requests">
+            Location Requests
+        </button>
+
+        <button
+            class="tab-button"
+            data-tab="locations">
+            Locations
+        </button>
+
+        <button
+            class="tab-button"
+            data-tab="reviews">
+            Reviews
+        </button>
+    </nav>
+
+    <main class="dashboard-content">
+	<!-- --------------------location reqs------------------------- -->
+        <section id="requests" class="tab-content active">
+            <div class="section-heading">
+                <div>
+                    <h2>Pending Location Requests</h2>
+                    <p>Review locations submitted by Trojan Spots users.</p>
+                </div>
+                <span id="request-count" class="count-badge"> 0 Pending</span>
+            </div>
+            
+            <div id="request-list" class="card-list">
+                <!-- JavaScript inserts requests here -->
+            </div>
+        </section>
+
+	<!-- --------------------locations------------------------- -->
+
+        <section id="locations" class="tab-content">
+            <div class="section-heading">
+                <div>
+                    <h2>Locations</h2>
+                    <p>Edit or remove locations currently displayed on the map.</p>
+                </div>
+                <input
+                    id="location-search"
+                    class="search-box"
+                    type="text"
+                    placeholder="Search locations...">
+            </div>
+
+            <div id="location-list" class="card-list">
+                <!-- JavaScript inserts locations -->
+            </div>
+        </section>
+
+	<!-- --------------------reviews------------------------- -->
+        <section id="reviews" class="tab-content">
+            <div class="section-heading">
+                <div>
+                    <h2>Reviews</h2>
+                    <p>View and remove reviews submitted by users.</p>
+                </div>
+                <input
+                    id="review-search"
+                    class="search-box"
+                    type="text"
+                    placeholder="Search reviews...">
+            </div>
+            
+            <div id="review-list" class="card-list">
+                <!-- JavaScript inserts reviews -->
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- --------------------edit location screen------------------------- -->
+
+    <div id="edit-location-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Location</h2>
+                <button
+                    class="close-button"
+                    onclick="closeLocationModal()">
+                    &times;
+                </button>
+            </div>
+
+            <form id="edit-location-form">
+                <input type="hidden" id="edit-location-id">
+                <label for="edit-location-name">Location Name</label>
+
+                <input
+                    id="edit-location-name"
+                    type="text"
+                    required>
+                <label for="edit-location-type">Location Type</label>
+
+                <input
+                    id="edit-location-type"
+                    type="text"
+                    required>
+                <label for="edit-location-address">Address</label>
+
+                <input
+                    id="edit-location-address"
+                    type="text"
+                    required>
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        onclick="closeLocationModal()">
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="primary-button">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+    <script src="js/admin.js"></script>
+</body>
+</html>
