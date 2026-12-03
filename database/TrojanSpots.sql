@@ -5,6 +5,7 @@ USE TrojanSpots;
 
 DROP TABLE IF EXISTS Users;
 DROP TABLE IF EXISTS Locations;
+DROP TABLE IF EXISTS LocationHours;
 DROP TABLE IF EXISTS Reviews;
 DROP TABLE IF EXISTS Requests;
 DROP TABLE IF EXISTS Favorites;
@@ -17,7 +18,7 @@ CREATE TABLE Users(
     USCEmail VARCHAR(100) NOT NULL UNIQUE CHECK (USCEmail LIKE '%@usc.edu'),
     Password VARCHAR(255) NOT NULL,
     adminStatus BOOLEAN NOT NULL DEFAULT FALSE,
-    createdTime DATE NOT NULL DEFAULT (CURRENT_DATE),
+    createdTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     userType ENUM('Student','Professor','Staff','Alumni','Other') NOT NULL DEFAULT 'Other',
     profilePictureURL VARCHAR(500) NULL,
     emailVerified BOOLEAN NOT NULL DEFAULT FALSE,
@@ -34,13 +35,32 @@ CREATE TABLE Locations(
     Zipcode VARCHAR(10) NOT NULL,
     Latitude DECIMAL(9,6) NOT NULL,
     Longitude DECIMAL(9,6) NOT NULL,
+    -- The allowed values of these two columns are the standard tags in model/LocationTag.java: keep them in sync
     locationType SET('Restaurant','Study Spot','Cafe') NOT NULL,
+    features SET('Wi-Fi','Outlets','Outdoor Seating') NOT NULL DEFAULT '',
     imageURL VARCHAR(500) NULL,
+    -- Who to credit for the photo and the page it came from, e.g. 'Ken Lund, CC BY-SA 2.0' and its Flickr page.
+    -- Creative Commons photos must show this credit wherever they appear.
+    imageCredit VARCHAR(255) NULL,
+    imageSourceURL VARCHAR(500) NULL,
     averageRating DECIMAL(3,2) NOT NULL DEFAULT 0.00,
     reviewCount INT UNSIGNED NOT NULL DEFAULT 0,
     createdTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     description VARCHAR(500) NULL,
     UNIQUE KEY uq_location_name_address (locationName, Address)
+);
+
+-- Opening hours: one row per day a location is open. A day with no row means closed.
+-- dayOfWeek: 0 = Sunday ... 6 = Saturday (same numbering as JavaScript's Date.getDay()).
+-- Open 24 hours = '00:00:00' to '24:00:00'. Closing after midnight goes past 24:00, e.g. '26:00:00' = 2 am.
+CREATE TABLE LocationHours(
+    LocationID INT NOT NULL,
+    dayOfWeek TINYINT NOT NULL CHECK (dayOfWeek BETWEEN 0 AND 6),
+    openTime TIME NOT NULL,
+    closeTime TIME NOT NULL,
+    PRIMARY KEY (LocationID, dayOfWeek),
+    CHECK (openTime >= '00:00:00' AND openTime < closeTime AND closeTime <= '48:00:00'),
+    FOREIGN KEY (LocationID) REFERENCES Locations(LocationID) ON DELETE CASCADE
 );
 
 CREATE TABLE Reviews(

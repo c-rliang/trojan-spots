@@ -1,0 +1,952 @@
+/* Explore page (map.html). Colors follow the Explore mockups. */
+
+:root {
+	--cardinal: #990000;
+	--cardinal-dark: #730000;
+	--gold: #ffdd67;
+	--gold-deep: #ffc61a;
+	--sidebar: #ffe06f;
+	--cream: #fff6d7;
+	--cream-line: #eadcae;
+	--ink: #1c1a14;
+	--muted: #6b6250;
+	--white: #ffffff;
+	--radius-lg: 18px;
+	--radius-md: 12px;
+	--header-height: 88px;
+	--font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+	--font-serif: Georgia, "Times New Roman", serif;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	font-family: var(--font-sans);
+	color: var(--ink);
+	background: var(--white);
+}
+
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 3px solid var(--cardinal);
+	outline-offset: 2px;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ---------- icons ---------- */
+
+/* The <symbol> sprite at the top of map.html. Not display:none, which can stop <use> from rendering. */
+.icon-sprite {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+
+.icon {
+	width: 22px;
+	height: 22px;
+	flex-shrink: 0;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.icon-star {
+	fill: var(--gold-deep);
+	stroke: #a87a00;
+	stroke-width: 1.2;
+}
+
+/* ---------- header ---------- */
+
+.navbar {
+	flex-shrink: 0;
+	height: var(--header-height);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 0 32px;
+	background: var(--cardinal);
+	color: var(--white);
+}
+
+.navbar :focus-visible {
+	outline-color: var(--gold);
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.logo {
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	background: var(--white);
+	object-fit: contain;
+	padding: 4px;
+}
+
+.brand-text {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.15;
+}
+
+.brand-title {
+	font-size: 26px;
+	font-weight: 700;
+}
+
+.brand-subtitle {
+	font-size: 18px;
+}
+
+.nav-actions {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+.nav-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 56px;
+	padding: 6px 22px;
+	border: 0;
+	border-radius: 16px;
+	background: var(--gold);
+	color: var(--cardinal);
+	font-size: 20px;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.nav-button:hover {
+	background: #ffe68f;
+}
+
+.nav-icon {
+	width: 28px;
+	height: 28px;
+	stroke-width: 1.5;
+}
+
+.nav-icon-img {
+	height: 28px;
+	width: auto;
+}
+
+.nav-button-label {
+	font-size: 17px;
+	line-height: 1.1;
+	text-align: center;
+}
+
+.user-chip {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.avatar {
+	width: 52px;
+	height: 52px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #fdf6bf, #ffd633);
+	color: var(--ink);
+	font-size: 26px;
+}
+
+.user-name {
+	font-size: 22px;
+	font-weight: 700;
+}
+
+/* ---------- page layout ---------- */
+
+.explore {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(320px, 400px) 1fr;
+}
+
+.sidebar {
+	overflow-y: auto;
+	padding: 20px 22px 32px;
+	background: var(--sidebar);
+}
+
+.map-column {
+	overflow-y: auto;
+	padding: 18px 24px 32px;
+}
+
+.map {
+	height: clamp(340px, 56vh, 640px);
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--cream-line);
+	overflow: hidden;
+	z-index: 0; /* keep Leaflet's panes under the header */
+}
+
+.section-title {
+	margin: 22px 0 14px;
+	font-family: var(--font-serif);
+	font-size: 30px;
+	font-weight: 700;
+}
+
+/* ---------- explore view (filters) ---------- */
+
+.sidebar-title {
+	margin: 4px 0 18px;
+	text-align: center;
+	font-size: 32px;
+}
+
+.search {
+	position: relative;
+	display: block;
+	margin-bottom: 22px;
+}
+
+.search input {
+	width: 100%;
+	padding: 12px 44px 12px 16px;
+	border: 1px solid var(--cream-line);
+	border-radius: 999px;
+	background: var(--white);
+	font-size: 15px;
+}
+
+.search .icon {
+	position: absolute;
+	right: 16px;
+	top: 50%;
+	width: 18px;
+	height: 18px;
+	transform: translateY(-50%);
+	color: var(--muted);
+	pointer-events: none;
+}
+
+.filter-group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.filter-group legend {
+	padding: 0;
+	margin-bottom: 12px;
+	font-size: 26px;
+	font-weight: 700;
+}
+
+.filter-box {
+	padding: 14px 20px;
+	border-radius: var(--radius-lg);
+	background: var(--cream);
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 0;
+	font-size: 17px;
+	cursor: pointer;
+}
+
+.check input {
+	width: 20px;
+	height: 20px;
+	margin: 0 4px 0 0;
+	accent-color: var(--ink);
+	cursor: pointer;
+}
+
+.rule {
+	margin: 22px 0;
+	border: 0;
+	border-top: 3px solid var(--cardinal);
+}
+
+/* Star rating picker: inputs are in 5→1 order and the row is reversed, so
+   "checked ~ label" fills the chosen star and the ones to its left. */
+.star-input {
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 18px 20px;
+}
+
+.star-input input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.star-input label {
+	cursor: pointer;
+	border-radius: 6px;
+}
+
+.star-input .icon-star {
+	width: 40px;
+	height: 40px;
+	fill: var(--white);
+	stroke: var(--ink);
+	stroke-width: 1;
+	transition: fill 0.12s;
+}
+
+.star-input input:checked ~ label .icon-star,
+.star-input label:hover .icon-star,
+.star-input label:hover ~ label .icon-star {
+	fill: var(--gold-deep);
+}
+
+.star-input input:focus-visible + label {
+	outline: 3px solid var(--cardinal);
+	outline-offset: 2px;
+}
+
+.apply-button {
+	display: block;
+	width: 85%;
+	margin: 28px auto 10px;
+	padding: 10px 16px;
+	border: 0;
+	border-radius: var(--radius-md);
+	background: var(--cardinal);
+	color: var(--white);
+	font-size: 20px;
+	cursor: pointer;
+}
+
+.apply-button:hover {
+	background: var(--cardinal-dark);
+}
+
+.apply-button:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.filter-status {
+	min-height: 1.4em;
+	margin: 10px 0 0;
+	text-align: center;
+	font-weight: 600;
+}
+
+.tag-filters .load-error {
+	margin-bottom: 22px;
+}
+
+.clear-button {
+	display: block;
+	margin: 0 auto;
+	padding: 4px 8px;
+	border: 0;
+	background: none;
+	color: var(--cardinal);
+	font-size: 17px;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* ---------- detail view (selected location) ---------- */
+
+.detail-card {
+	padding: 14px 12px 18px;
+	border-radius: var(--radius-lg);
+	background: var(--cream);
+}
+
+.back-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 12px 4px;
+	padding: 4px 2px;
+	border: 0;
+	background: none;
+	color: var(--cardinal);
+	font-size: 18px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.back-button:hover {
+	text-decoration: underline;
+}
+
+.detail-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 14px;
+	padding: 14px 4px 0;
+	border-top: 3px solid var(--cardinal);
+}
+
+.detail-name {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.2;
+}
+
+.detail-name:focus {
+	outline: none;
+}
+
+.detail-body {
+	padding: 0 4px;
+}
+
+.detail-description {
+	margin: 14px 0;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.detail-divider {
+	margin: 14px 0;
+	border: 0;
+	border-top: 2px solid var(--cream-line);
+}
+
+.info-row {
+	display: grid;
+	grid-template-columns: 28px 1fr;
+	gap: 12px;
+	align-items: start;
+	margin: 12px 0;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.info-row .icon {
+	width: 26px;
+	height: 26px;
+	margin-top: 2px;
+}
+
+.address {
+	font-style: normal;
+}
+
+.hours {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0 18px;
+	margin: 0;
+}
+
+.hours dt,
+.hours dd {
+	margin: 0;
+}
+
+.reviews-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.reviews-header h3 {
+	margin: 0;
+	font-size: 24px;
+}
+
+.view-all {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--cardinal);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.view-all:hover {
+	text-decoration: underline;
+}
+
+.view-all .icon {
+	width: 20px;
+	height: 20px;
+}
+
+.review-list {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.review {
+	margin-bottom: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--cream-line);
+	border-radius: var(--radius-md);
+	background: #fffbea;
+}
+
+.review-top {
+	display: grid;
+	grid-template-columns: 36px 1fr auto;
+	gap: 10px;
+	align-items: center;
+}
+
+.review-top .icon-user {
+	width: 36px;
+	height: 36px;
+	color: var(--cardinal);
+	stroke-width: 1.6;
+}
+
+.review-author {
+	font-weight: 700;
+}
+
+.review-time {
+	display: block;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.review-stars {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--muted);
+	font-weight: 700;
+}
+
+.review-stars .icon-star {
+	width: 18px;
+	height: 18px;
+}
+
+.review-text {
+	margin: 10px 0 0;
+	line-height: 1.4;
+}
+
+.empty-note {
+	margin: 12px 0 0;
+	color: var(--muted);
+}
+
+.load-error {
+	margin: 0;
+	padding: 14px 18px;
+	border: 2px solid var(--cardinal);
+	border-radius: var(--radius-md);
+	background: #fff1f1;
+	color: var(--cardinal-dark);
+	font-weight: 600;
+}
+
+/* ---------- shared bits: rating, chips, bookmark, photo ---------- */
+
+.rating {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 8px 0;
+	font-size: 15px;
+}
+
+.rating-value {
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.rating .icon-star {
+	width: 24px;
+	height: 24px;
+}
+
+.rating-count {
+	color: var(--muted);
+	font-weight: 600;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chip {
+	padding: 3px 14px;
+	border: 1.5px solid var(--ink);
+	border-radius: 999px;
+	background: var(--gold);
+	font-size: 15px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.bookmark-button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 6px;
+	background: var(--white);
+	color: var(--cardinal);
+	cursor: pointer;
+}
+
+.bookmark-button .icon {
+	width: 28px;
+	height: 28px;
+}
+
+.bookmark-button[aria-pressed="true"] .icon {
+	fill: var(--cardinal);
+}
+
+.photo {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 5 / 3;
+	overflow: hidden;
+	border-radius: 10px;
+	background: var(--white);
+}
+
+figure.photo {
+	margin: 0;
+}
+
+.photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* Photographer and license, required for Creative Commons photos */
+.photo-credit {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	max-width: 100%;
+	padding: 3px 8px;
+	border-top-left-radius: 8px;
+	background: rgba(28, 26, 20, 0.68);
+	color: var(--white);
+	font-size: 11px;
+	line-height: 1.4;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.photo-credit a {
+	color: inherit;
+	text-underline-offset: 2px;
+}
+
+.photo-credit a:focus-visible {
+	outline: 2px solid var(--gold);
+	outline-offset: 0;
+}
+
+/* No photo yet: tinted panel with the type's icon */
+.photo-placeholder {
+	display: grid;
+	place-items: center;
+	background:
+		repeating-linear-gradient(135deg, rgba(153, 0, 0, 0.05) 0 12px, transparent 12px 24px),
+		linear-gradient(135deg, #ffeaa0, #ffd65c);
+	color: rgba(153, 0, 0, 0.55);
+}
+
+.photo-placeholder .icon {
+	width: 76px;
+	height: 76px;
+	stroke-width: 1.2;
+}
+
+.spot-card .photo-placeholder .icon {
+	width: 56px;
+	height: 56px;
+}
+
+/* ---------- recommended cards ---------- */
+
+.card-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 24px;
+}
+
+.spot-card {
+	position: relative;
+	padding: 10px 10px 16px;
+	border: 3px solid transparent;
+	border-radius: 14px;
+	background: var(--cream);
+	transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.spot-card:hover {
+	box-shadow: 0 6px 18px rgba(28, 26, 20, 0.12);
+}
+
+.spot-card.is-selected {
+	border-color: var(--cardinal);
+}
+
+.spot-card .photo {
+	aspect-ratio: 12 / 5;
+}
+
+.spot-card .bookmark-button {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	z-index: 2;
+	width: 40px;
+	height: 40px;
+}
+
+.card-body {
+	margin-top: 12px;
+	padding: 12px 6px 0;
+	border-top: 3px solid var(--cardinal);
+}
+
+.card-title {
+	margin: 0;
+	font-size: 22px;
+}
+
+/* The whole card is clickable through this button's ::after overlay */
+.card-link {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-weight: 700;
+	text-align: left;
+	cursor: pointer;
+}
+
+.card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: 12px;
+}
+
+.card-link:focus-visible {
+	outline: none;
+}
+
+.card-link:focus-visible::after {
+	outline: 3px solid var(--cardinal);
+	outline-offset: 2px;
+}
+
+/* ---------- map pins ---------- */
+
+.pin-marker {
+	background: none;
+	border: 0;
+}
+
+.pin {
+	display: block;
+	width: 30px;
+	height: 40px;
+	transform-origin: 50% 100%;
+	transition: transform 0.15s;
+	filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.pin svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.pin .pin-body {
+	fill: var(--cardinal);
+	stroke: var(--white);
+	stroke-width: 1.5;
+}
+
+.pin .pin-dot {
+	fill: var(--white);
+}
+
+.pin-marker:hover .pin,
+.pin-marker:focus-visible .pin {
+	transform: scale(1.12);
+}
+
+.pin-marker.is-selected .pin {
+	transform: scale(1.3);
+}
+
+.pin-marker.is-selected .pin-body {
+	fill: var(--gold-deep);
+	stroke: var(--cardinal);
+	stroke-width: 2;
+}
+
+.pin-marker.is-selected .pin-dot {
+	fill: var(--cardinal);
+}
+
+.pin-marker:focus-visible {
+	outline: none;
+}
+
+.pin-marker:focus-visible .pin-body {
+	stroke: var(--ink);
+	stroke-width: 2.5;
+}
+
+.leaflet-tooltip.pin-tooltip {
+	font-family: var(--font-sans);
+	font-weight: 700;
+	color: var(--ink);
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 900px) {
+	html,
+	body {
+		height: auto;
+	}
+
+	.navbar {
+		height: auto;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding: 12px 16px;
+	}
+
+	.logo {
+		width: 48px;
+		height: 48px;
+	}
+
+	.brand-subtitle,
+	.user-name {
+		display: none;
+	}
+
+	.nav-actions {
+		gap: 10px;
+	}
+
+	.nav-button {
+		min-height: 44px;
+		gap: 8px;
+		padding: 6px 12px;
+		font-size: 16px;
+	}
+
+	.nav-button-label {
+		font-size: 14px;
+	}
+
+	.nav-icon {
+		width: 22px;
+		height: 22px;
+	}
+
+	.nav-icon-img {
+		height: 22px;
+	}
+
+	.avatar {
+		width: 44px;
+		height: 44px;
+		font-size: 22px;
+	}
+
+	.explore {
+		display: block;
+	}
+
+	.sidebar,
+	.map-column {
+		overflow: visible;
+	}
+
+	.map {
+		height: 60vh;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pin,
+	.spot-card,
+	.star-input .icon-star {
+		transition: none;
+	}
+}

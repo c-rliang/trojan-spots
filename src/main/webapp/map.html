@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Explore – Trojan Spots</title>
+
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+	<link rel="stylesheet" href="css/map.css">
+</head>
+<body>
+	<!-- Icon sprite: use with <svg class="icon"><use href="#i-name"></use></svg> -->
+	<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+		<symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M12 3v3"/></symbol>
+		<symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+		<symbol id="i-utensils" viewBox="0 0 24 24"><path d="M5 3v5a2 2 0 0 0 4 0V3M7 3v18"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></symbol>
+		<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><path d="M12 19h.01"/></symbol>
+		<symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0V7z"/><path d="M12 17v5"/></symbol>
+		<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+		<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+		<symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+		<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+		<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+		<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3z"/></symbol>
+		<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+		<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+		<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></symbol>
+		<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+		<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6 6 0 0 1 11 0"/></symbol>
+	</svg>
+
+	<header class="navbar">
+		<a class="brand" href="map.html">
+			<img src="assets/logo.png" alt="" class="logo">
+			<span class="brand-text">
+				<span class="brand-title">Trojan Spots</span>
+				<span class="brand-subtitle">USC Campus Review Platform</span>
+			</span>
+		</a>
+
+		<nav class="nav-actions" aria-label="Main">
+			<!-- TODO: open the Add Location request form -->
+			<button type="button" class="nav-button" aria-label="Add Location (coming soon)" title="Coming soon">
+				<svg class="icon nav-icon" aria-hidden="true"><use href="#i-plus-circle"></use></svg>
+				<span class="nav-button-label">Add<br>Location</span>
+			</button>
+			<a href="map.html" class="nav-button" aria-current="page">
+				<img src="assets/location.png" alt="" class="nav-icon-img">
+				<span>Explore</span>
+			</a>
+			<!-- TODO: show the signed-in user once login is wired up -->
+			<div class="user-chip">
+				<span class="avatar" aria-hidden="true">G</span>
+				<span class="user-name">Guest</span>
+			</div>
+		</nav>
+	</header>
+
+	<main class="explore">
+		<aside class="sidebar" id="sidebar" aria-label="Campus spots">
+
+			<!-- Default view: search and filters -->
+			<section id="explore-view" class="explore-view">
+				<h1 class="sidebar-title">Find Campus Spots</h1>
+
+				<!-- Typing in the search box, Apply Filters and Clear All reload the map from api/locations -->
+				<form id="filters" class="filters" role="search">
+					<label class="search">
+						<span class="visually-hidden">Search for a location</span>
+						<input type="search" name="q" placeholder="Search for a location, e.g. Leavey Library" autocomplete="off" maxlength="100" enterkeyhint="search">
+						<svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+					</label>
+
+					<!-- One group per tag category (Location Type, Features), built by js/map.js from GET api/tags -->
+					<div id="tag-filters" class="tag-filters"></div>
+
+					<fieldset class="filter-group">
+						<legend>Rating</legend>
+						<!-- Inputs run 5→1 so CSS can fill the chosen star and every star to its left -->
+						<div class="filter-box star-input">
+							<input type="radio" id="rating-5" name="minRating" value="5"><label for="rating-5" title="5 stars"><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"></use></svg><span class="visually-hidden">5 stars</span></label>
+							<input type="radio" id="rating-4" name="minRating" value="4"><label for="rating-4" title="4 stars and up"><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"></use></svg><span class="visually-hidden">4 stars and up</span></label>
+							<input type="radio" id="rating-3" name="minRating" value="3"><label for="rating-3" title="3 stars and up"><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"></use></svg><span class="visually-hidden">3 stars and up</span></label>
+							<input type="radio" id="rating-2" name="minRating" value="2"><label for="rating-2" title="2 stars and up"><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"></use></svg><span class="visually-hidden">2 stars and up</span></label>
+							<input type="radio" id="rating-1" name="minRating" value="1"><label for="rating-1" title="1 star and up"><svg class="icon icon-star" aria-hidden="true"><use href="#i-star"></use></svg><span class="visually-hidden">1 star and up</span></label>
+						</div>
+					</fieldset>
+
+					<button type="submit" class="apply-button">Apply Filters</button>
+					<button type="reset" class="clear-button">Clear All</button>
+					<p id="filter-status" class="filter-status" role="status" aria-live="polite"></p>
+				</form>
+			</section>
+
+			<!-- Shown when a pin or card is selected; filled in by js/map.js -->
+			<section id="detail-view" class="detail-view" hidden></section>
+		</aside>
+
+		<section class="map-column" aria-label="Map and recommended spots">
+			<div id="map" class="map" role="region" aria-label="Map of USC campus spots"></div>
+
+			<h2 class="section-title">Recommended Spots</h2>
+			<div id="recommended" class="card-grid"></div>
+		</section>
+	</main>
+
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+	<script src="js/map.js"></script>
+</body>
+</html>
