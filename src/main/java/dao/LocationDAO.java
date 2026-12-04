@@ -58,6 +58,40 @@ public class LocationDAO {
 		}
 	}
 
+	// Updates the editable details for an existing location.
+	// The servlet loads the current record first, so fields that are not exposed in
+	// the admin form (coordinates, image, etc.) are preserved.
+	public boolean update(Location location) throws SQLException {
+		String sql = "UPDATE Locations SET locationName = ?, Address = ?, City = ?, State = ?, "
+				+ "Zipcode = ?, Latitude = ?, Longitude = ?, locationType = ?, imageURL = ?, description = ? "
+				+ "WHERE LocationID = ?";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setString(1, location.getLocationName());
+			stmt.setString(2, location.getAddress());
+			stmt.setString(3, location.getCity());
+			stmt.setString(4, location.getState());
+			stmt.setString(5, location.getZipcode());
+			stmt.setDouble(6, location.getLatitude());
+			stmt.setDouble(7, location.getLongitude());
+			stmt.setString(8, joinTypes(location.getLocationTypes()));
+			stmt.setString(9, location.getImageURL());
+			stmt.setString(10, location.getDescription());
+			stmt.setInt(11, location.getLocationID());
+			return stmt.executeUpdate() > 0;
+		}
+	}
+
+	// Reviews and favorites are removed by the foreign-key ON DELETE CASCADE rules.
+	public boolean delete(int locationID) throws SQLException {
+		String sql = "DELETE FROM Locations WHERE LocationID = ?";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setInt(1, locationID);
+			return stmt.executeUpdate() > 0;
+		}
+	}
+
 	// "Cafe,Study Spot" (how MySQL returns a SET) -> ["Cafe", "Study Spot"]
 	public static List<String> splitTypes(String setValue) {
 		if (setValue == null || setValue.isEmpty()) {
