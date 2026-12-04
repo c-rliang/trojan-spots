@@ -5,7 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile | Trojan Spots</title>
+    <!-- Leaflet: the small map in the Add Location form -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="css/reviews.css">
     <link rel="stylesheet" href="css/profile.css">
+    <link rel="stylesheet" href="css/locationRequests.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <script src="js/reviews.js" defer></script>
+    <script src="js/userMenu.js" defer></script>
     <script src="js/profile.js" defer></script>
     <script src="js/locationRequests.js" defer></script>
 </head>
@@ -28,10 +37,25 @@
 		        + Add Location
 		    </button>
             <a href="map.html" class="nav-button">Explore</a>
-			
+
+            <!-- Name and picture fill in once the page knows who is logged in -->
             <div class="nav-profile">
-                <div class="small-avatar" id="navAvatar">E</div>
-                <span id="navUsername">Evelyn</span>
+                <button type="button"
+                        id="userMenuButton"
+                        class="user-menu-button"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="userMenu">
+                    <span class="small-avatar" id="navAvatar" aria-hidden="true"></span>
+                    <span id="navUsername"></span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </button>
+
+                <div id="userMenu" class="user-menu" hidden>
+                    <button type="button" id="settingsMenuItem">Account Settings</button>
+                    <a href="admin.html" id="adminLink" hidden>Admin Dashboard</a>
+                    <button type="button" data-action="logout">Log Out</button>
+                </div>
             </div>
         </nav>
     </header>
@@ -42,13 +66,11 @@
     <!-- Profile Information -->
     <section class="profile-header">
 
-        <div class="profile-avatar" id="profileAvatar">
-            E
-        </div>
+        <div class="profile-avatar" id="profileAvatar" aria-hidden="true"></div>
 
         <div class="profile-info">
-            <h2 id="profileUsername">Evelyn</h2>
-            <p id="profileStatus">USC Student</p>
+            <h2 id="profileUsername"></h2>
+            <p id="profileStatus"></p>
         </div>
 
     </section>
@@ -67,6 +89,10 @@
                 My Reviews
             </button>
 
+            <button class="tab-button" data-tab="requests">
+                My Requests
+            </button>
+
             <button class="tab-button" data-tab="settings">
                 Account Settings
             </button>
@@ -79,7 +105,7 @@
             <h2>Favorites (<span id="favoriteCount">0</span>)</h2>
 
             <div id="favoritesList">
-                <p>You have not saved any locations yet.</p>
+                <p>Loading your favorites...</p>
             </div>
 
         </section>
@@ -90,7 +116,23 @@
             <h2>My Reviews (<span id="reviewCount">0</span>)</h2>
 
             <div id="reviewsList">
-                <p>You have not submitted any reviews yet.</p>
+                <p>Loading your reviews...</p>
+            </div>
+
+        </section>
+
+        <!-- My Location Requests Tab -->
+        <section id="requests" class="tab-content">
+
+            <h2>My Location Requests (<span id="requestCount">0</span>)</h2>
+
+            <p class="tab-intro">
+                Spots you suggested with + Add Location. An admin checks each one
+                before it appears on the map.
+            </p>
+
+            <div id="requestsList">
+                <p>Loading your requests...</p>
             </div>
 
         </section>
@@ -105,13 +147,21 @@
 
                     <input type="text"
                            id="usernameInput"
-                           value="Evelyn"
+                           maxlength="30"
+                           autocomplete="username"
                            readonly>
 
                     <button type="button"
                             id="editUsernameButton"
                             class="edit-button">
                         Edit
+                    </button>
+
+                    <button type="button"
+                            id="cancelUsernameButton"
+                            class="edit-button"
+                            hidden>
+                        Cancel
                     </button>
                 </div>
 
@@ -124,6 +174,34 @@
                 </div>
 
                 <div class="settings-row">
+                    <label for="pictureInput">Picture:</label>
+
+                    <input type="url"
+                           id="pictureInput"
+                           maxlength="500"
+                           placeholder="No picture (shows your initial)"
+                           aria-describedby="pictureHint"
+                           readonly>
+
+                    <button type="button"
+                            id="editPictureButton"
+                            class="edit-button">
+                        Edit
+                    </button>
+
+                    <button type="button"
+                            id="cancelPictureButton"
+                            class="edit-button"
+                            hidden>
+                        Cancel
+                    </button>
+                </div>
+
+                <p id="pictureHint" class="settings-hint">
+                    Paste a link to a picture on the web (https://...). Leave it empty to show your initial instead.
+                </p>
+
+                <div class="settings-row">
                     <label for="passwordInput">Password:</label>
 
                     <input type="password"
@@ -133,10 +211,57 @@
 
                     <button type="button"
                             id="editPasswordButton"
-                            class="edit-button">
+                            class="edit-button"
+                            aria-expanded="false"
+                            aria-controls="passwordForm">
                         Edit
                     </button>
                 </div>
+
+                <!-- Opens from the password row's Edit button -->
+                <form id="passwordForm" class="password-form" hidden>
+
+                    <h3>Change your password</h3>
+
+                    <label for="currentPassword">Current password</label>
+                    <input type="password"
+                           id="currentPassword"
+                           autocomplete="current-password"
+                           required>
+
+                    <label for="newPassword">New password</label>
+                    <input type="password"
+                           id="newPassword"
+                           autocomplete="new-password"
+                           maxlength="128"
+                           aria-describedby="passwordHint"
+                           required>
+                    <p id="passwordHint" class="settings-hint">
+                        At least 8 characters, with at least one letter and one number.
+                    </p>
+
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input type="password"
+                           id="confirmPassword"
+                           autocomplete="new-password"
+                           maxlength="128"
+                           required>
+
+                    <div class="password-actions">
+                        <button type="button"
+                                id="cancelPasswordButton"
+                                class="edit-button">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                id="savePasswordButton"
+                                class="save-button">
+                            Change Password
+                        </button>
+                    </div>
+
+                </form>
 
                 <p id="settingsMessage" role="status"></p>
 
@@ -145,36 +270,37 @@
         </section>
 
     </main>
-    
-	<!-- add location popup -->
+
+	<!-- add location popup (js/locationRequests.js; the map page has the same one) -->
 	<div id="locationRequestModal" class="request-modal hidden">
-	    <div class="request-modal-content">
+	    <div class="request-modal-content" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
 	        <div class="request-modal-header">
-	            <h2>Request a New Location</h2>
+	            <h2 id="requestModalTitle">Request a New Location</h2>
 	            <button
 	                type="button"
 	                id="closeRequestModal"
-	                class="close-modal-button">
+	                class="close-modal-button"
+	                aria-label="Close">
 	                &times;
 	            </button>
 	        </div>
-	
+
 	        <p>
 	            Suggest a USC campus location to be added to Trojan Spots.
 	        </p>
-	
+
 	        <form id="locationRequestForm">
 	            <label for="requestLocationName"> Location Name</label>
-	            <input type="text" id="requestLocationName" required>
+	            <input type="text" id="requestLocationName" maxlength="100" required>
 	            <label for="requestAddress">Address</label>
-	
-	            <input type="text" id="requestAddress" required>
+
+	            <input type="text" id="requestAddress" maxlength="100" required>
 	            <div class="request-form-row">
 	                <div>
 	                    <label for="requestCity">City</label>
 	                    <input type="text" id="requestCity" value="Los Angeles" readonly>
 	                </div>
-	
+
 	                <div>
 	                    <label for="requestState">State</label>
 	                    <input type="text" id="requestState" value="CA" readonly>
@@ -190,7 +316,12 @@
 						    required>
 	                </div>
 	            </div>
-	            
+
+	            <p class="request-field-title">Map Pin</p>
+	            <p class="request-hint">Click the map where the spot is. Drag the pin to adjust it.</p>
+	            <div id="requestMap" class="request-map" aria-label="Map for placing the spot's pin"></div>
+	            <p id="requestCoordinates" class="request-hint" aria-live="polite">No pin placed yet.</p>
+
 	            <label for="requestLocationType">Location Type</label>
 	            <select id="requestLocationType" required>
 	                <option value="">Select a location type</option>
@@ -198,12 +329,20 @@
 	                <option value="Study Spot">Study Spot</option>
 	                <option value="Cafe">Cafe</option>
 	            </select>
-	            
-	            <label for="requestImageURL">Image URL</label>
-	            <input type="url" id="requestImageURL" required>
 
-	            <p id="requestMessage"></p>
-	
+	            <label for="requestImageURL">Image URL <span class="request-optional">(optional)</span></label>
+	            <input
+	                type="url"
+	                id="requestImageURL"
+	                maxlength="500"
+	                placeholder="https://..."
+	                aria-describedby="requestImageHint">
+	            <p id="requestImageHint" class="request-hint">
+	                A link to a photo of the spot. Leave it empty if you don't have one.
+	            </p>
+
+	            <p id="requestMessage" role="alert"></p>
+
 	            <div class="request-modal-actions">
 	                <button
 	                    type="button"
@@ -211,14 +350,14 @@
 	                    class="cancel-request-button">
 	                    Cancel
 	                </button>
-	
+
 	                <button
 	                    type="submit"
 	                    class="submit-request-button">
 	                    Submit Request
 	                </button>
 	            </div>
-	
+
 	        </form>
 	    </div>
 	</div>

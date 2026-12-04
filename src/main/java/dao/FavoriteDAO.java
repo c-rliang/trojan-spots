@@ -54,10 +54,10 @@ public class FavoriteDAO {
 		return true;
 	}
 
-	// The user's favorite locations, most recently added first
+	// The user's favorite locations with their opening hours, most recently added first
 	public List<Location> getFavorites(int userID) throws SQLException {
 		String sql = "SELECT l.* FROM Favorites f JOIN Locations l ON f.LocationID = l.LocationID "
-				+ "WHERE f.UserID = ? ORDER BY f.createdTime DESC";
+				+ "WHERE f.UserID = ? ORDER BY f.createdTime DESC, l.locationName";
 		List<Location> favorites = new ArrayList<>();
 		try (Connection conn = DatabaseConnection.getConnection();
 				PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -67,6 +67,7 @@ public class FavoriteDAO {
 					favorites.add(LocationDAO.mapRow(rs));
 				}
 			}
+			LocationDAO.attachHours(conn, favorites);
 		}
 		return favorites;
 	}

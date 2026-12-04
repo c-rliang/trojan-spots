@@ -76,7 +76,8 @@ body {
 }
 
 
-.admin-profile span {
+/* "Administrator" under the name */
+.admin-name > span {
     display: block;
     font-size: 13px;
     margin-top: 3px;
@@ -441,4 +442,323 @@ button {
     justify-content: flex-end;
     gap: 10px;
     margin-top: 10px;
+}
+
+/*--------things the page shows and hides---------*/
+
+[hidden] {
+    display: none !important;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+/*--------who is logged in (header menu)---------*/
+
+.admin-profile {
+    position: relative;
+}
+
+.user-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 12px 4px 4px;
+    background: none;
+    border: none;
+    border-radius: 40px;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.user-menu-button:hover,
+.user-menu-button[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.user-menu-button:focus-visible {
+    outline: 3px solid #ffdd67;
+    outline-offset: 2px;
+}
+
+.admin-name strong {
+    font-size: 17px;
+}
+
+.chevron {
+    font-size: 14px;
+}
+
+.user-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    min-width: 190px;
+    padding: 6px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.user-menu a,
+.user-menu button {
+    display: block;
+    width: 100%;
+    padding: 11px 14px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: #181818;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.user-menu a:hover,
+.user-menu button:hover,
+.user-menu a:focus-visible,
+.user-menu button:focus-visible {
+    background-color: #fff8d8;
+    color: #990000;
+    outline: none;
+}
+
+.profile-circle,
+.large-profile-circle {
+    overflow: hidden;
+}
+
+.profile-circle {
+    flex-shrink: 0;
+}
+
+.profile-circle img,
+.large-profile-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/*--------admins only---------*/
+
+.access-message {
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 0 30px;
+    text-align: center;
+}
+
+.access-message h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.access-message p {
+    margin-bottom: 25px;
+    color: #555;
+}
+
+.access-message .primary-button {
+    display: inline-block;
+    text-decoration: none;
+}
+
+
+/*--------messages and lists---------*/
+
+/* Stays in view while scrolling a long list */
+.admin-message {
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    background-color: #fff8d8;
+}
+
+.admin-message.is-success {
+    background-color: #e3f4e6;
+    color: #1b6b2d;
+}
+
+.admin-message.is-error {
+    background-color: #fde7e5;
+    color: #990000;
+}
+
+.heading-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.heading-tools .search-box {
+    width: auto;
+}
+
+.load-error {
+    color: #990000;
+}
+
+.card-info h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.card-info h3 a:hover,
+.card-info h3 a:focus-visible {
+    text-decoration: underline;
+}
+
+.card-info a {
+    color: #990000;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.feature-tag {
+    background-color: white;
+    border-color: #d6c48a;
+    font-weight: normal;
+}
+
+.stars {
+    color: #d4a017;
+    letter-spacing: 1px;
+}
+
+.review-comment {
+    font-style: italic;
+}
+
+.review-comment.no-text {
+    color: #777;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/*--------approve and edit windows---------*/
+
+.modal-content.wide {
+    width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content label,
+.checkbox-group legend {
+    font-weight: bold;
+}
+
+.modal-content textarea {
+    padding: 11px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+.checkbox-group {
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+.checkbox-group > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 8px;
+}
+
+.modal-content .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+}
+
+.modal-content .checkbox-label input {
+    margin: 0;
+}
+
+.request-summary h3 {
+    margin: 0 0 6px;
+}
+
+.request-summary p {
+    margin: 4px 0;
+}
+
+.map-hint,
+.coordinates {
+    margin: 4px 0;
+    font-size: 14px;
+    color: #555;
+}
+
+.pin-map {
+    height: 300px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+}
+
+.form-message {
+    min-height: 18px;
+    margin: 0;
+    color: #990000;
+    font-weight: bold;
+}
+
+
+/*--------small screens---------*/
+
+@media (max-width: 768px) {
+    .navbar {
+        height: auto;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .admin-name {
+        display: none;
+    }
+
+    .nav-actions {
+        gap: 12px;
+    }
+
+    .section-heading,
+    .admin-card {
+        flex-wrap: wrap;
+    }
+
+    .pin-map {
+        height: 240px;
+    }
 }

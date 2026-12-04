@@ -25,7 +25,7 @@ Add / edit / delete reviews, average rating, and review sorting.
 Errors: `{"error": "..."}` with status 400 / 401 / 403 / 404 / 500.
 
 ## For teammates
-- **Login (Charlie/Evelyn):** after a successful login, do `request.getSession().setAttribute("user", user)` with the `User` from `UserDAO.login`. Reviews reads the user ID and `adminStatus` from it. (A plain Integer `"userID"` attribute also works.)
+- **Login (Charlie/Evelyn):** after a successful login, call `util.SessionUser.logIn(request, user)` with the `User` from `UserDAO.login`. It stores `"user"`, `"userID"` and `"adminStatus"` in the session, which is what reviews, favorites, location requests and the admin checks read (all through `SessionUser`). Logging out is already handled by `POST api/logout`.
 - **Map panel (Lucas/Evelyn):** after a pin is selected:
   ```html
   <link rel="stylesheet" href="css/reviews.css">

@@ -94,8 +94,41 @@ public class LocationDAO {
 		}
 	}
 
+	/*
+	 * Saves an admin's changes: name, address, zip code, map position, types, features and description.
+	 * Returns false if there is no such location.
+	 * Throws SQLException with error code 1062 if another location already has this name and address.
+	 */
+	public boolean update(Location loc) throws SQLException {
+		String sql = "UPDATE Locations SET locationName = ?, Address = ?, Zipcode = ?, Latitude = ?, Longitude = ?, "
+				+ "locationType = ?, features = ?, description = ? WHERE LocationID = ?";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setString(1, loc.getLocationName());
+			stmt.setString(2, loc.getAddress());
+			stmt.setString(3, loc.getZipcode());
+			stmt.setDouble(4, loc.getLatitude());
+			stmt.setDouble(5, loc.getLongitude());
+			stmt.setString(6, joinTypes(loc.getLocationTypes()));
+			stmt.setString(7, String.join(",", loc.getFeatures()));
+			stmt.setString(8, loc.getDescription());
+			stmt.setInt(9, loc.getLocationID());
+			return stmt.executeUpdate() > 0;
+		}
+	}
+
+	// Removes a location. Its reviews, opening hours and favorites go with it (ON DELETE CASCADE).
+	// Returns false if there is no such location.
+	public boolean delete(int locationID) throws SQLException {
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement("DELETE FROM Locations WHERE LocationID = ?")) {
+			stmt.setInt(1, locationID);
+			return stmt.executeUpdate() > 0;
+		}
+	}
+
 	// Loads the LocationHours rows for all the given locations with a single query
-	private static void attachHours(Connection conn, List<Location> locations) throws SQLException {
+	public static void attachHours(Connection conn, List<Location> locations) throws SQLException {
 		if (locations.isEmpty()) {
 			return;
 		}

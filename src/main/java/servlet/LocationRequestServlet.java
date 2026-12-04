@@ -2,18 +2,33 @@ package servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import dao.LocationDAO;
 import dao.LocationRequestDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import model.LocationRequest;
+import util.SessionUser;
 
+/*
+ *   GET  /locationRequests?mine=true      the logged-in user's own requests, newest first (profile page)
+ *   GET  /locationRequests?status=Pending  every request with that status, oldest first (admin);
+ *                                          status is Pending (the default), Approved or Rejected
+ *   POST /locationRequests                 submit a request (logged in): {locationName, address, city, state,
+ *                                          zipcode, locationTypes, imageURL (optional), latitude, longitude}
+ *   PUT  /locationRequests                 approve or reject (admin): {requestID, action, latitude, longitude};
+ *                                          the admin page starts from the requester's pin
+ * Errors come back as {"success": false, "message": "..."}.
+ */
 @WebServlet("/locationRequests")
 public class LocationRequestServlet extends HttpServlet {
 
@@ -40,7 +55,12 @@ public class LocationRequestServlet extends HttpServlet {
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
-        
+
+        if ("true".equals(request.getParameter("mine"))) {
+            sendMyRequests(request, response);
+            return;
+        }
+
         Integer adminID = getAdminID(request, response);
         	if (adminID == null) {
         	    return;
@@ -64,7 +84,11 @@ public class LocationRequestServlet extends HttpServlet {
         }
 
         try {
-            List<LocationRequest> requests = requestDAO.getByStatus(status);
+            List<Map<String, Object>> requests = new ArrayList<>();
+            for (LocationRequest r : requestDAO.getByStatus(status)) {
+                requests.add(toJson(r));
+            }
+            response.setHeader("Cache-Control", "no-store");
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(gson.toJson(requests));
         }
@@ -90,8 +114,8 @@ public class LocationRequestServlet extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         
-        HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("userID") == null) {
+        Integer userID = SessionUser.id(request);
+        if (userID == null) {
             sendError(
                 response,
                 HttpServletResponse.SC_UNAUTHORIZED,
@@ -100,8 +124,6 @@ public class LocationRequestServlet extends HttpServlet {
             return;
         }
 
-        int userID = (Integer) session.getAttribute("userID");
-        
         try {
             LocationRequest locationRequest =gson.fromJson(
                         request.getReader(),
@@ -124,6 +146,12 @@ public class LocationRequestServlet extends HttpServlet {
                 return;
             }
             
+            String problem = checkRequest(locationRequest);
+            if (problem != null) {
+                sendError(response, HttpServletResponse.SC_BAD_REQUEST, problem);
+                return;
+            }
+
             locationRequest.setUserID(userID);
 
             int requestID = requestDAO.create(locationRequest);
@@ -206,7 +234,15 @@ public class LocationRequestServlet extends HttpServlet {
 
                 double latitude = body.get("latitude").getAsDouble();
                 double longitude = body.get("longitude").getAsDouble();
-
+                if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
+                        || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+                    sendError(
+                        response,
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Those map coordinates aren't valid."
+                    );
+                    return;
+                }
 
                 int locationID =
                         requestDAO.approve(
@@ -315,8 +351,8 @@ public class LocationRequestServlet extends HttpServlet {
             HttpServletResponse response)
             throws IOException {
 
-        HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("userID") == null) {
+        Integer userID = SessionUser.id(request);
+        if (userID == null) {
             sendError(
                 response,
                 HttpServletResponse.SC_UNAUTHORIZED,
@@ -325,8 +361,7 @@ public class LocationRequestServlet extends HttpServlet {
             return null;
         }
 
-        Object adminStatus = session.getAttribute("adminStatus");
-        if (!(adminStatus instanceof Boolean) || !((Boolean) adminStatus)) {
+        if (!SessionUser.isAdmin(request)) {
             sendError(
                 response,
                 HttpServletResponse.SC_FORBIDDEN,
@@ -334,6 +369,111 @@ public class LocationRequestServlet extends HttpServlet {
             );
             return null;
         }
-        return (Integer)session.getAttribute("userID");
+        return userID;
+    }
+
+    //get (user) the logged-in user's own requests -----------------
+    private void sendMyRequests(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
+
+        response.setHeader("Cache-Control", "no-store");
+        Integer userID = SessionUser.id(request);
+        if (userID == null) {
+            sendError(
+                response,
+                HttpServletResponse.SC_UNAUTHORIZED,
+                "You must be logged in."
+            );
+            return;
+        }
+
+        try {
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (LocationRequest r : requestDAO.getByUser(userID)) {
+                list.add(toJson(r));
+            }
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("requests", list);
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.getWriter().write(gson.toJson(body));
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+            sendError(
+                response,
+                HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                "Unable to retrieve your location requests."
+            );
+        }
+    }
+
+    //check a submitted request against the Requests table -----------------
+    //returns a message to show, or null if it's fine
+    private static String checkRequest(LocationRequest r) {
+        if (r.getLocationName().trim().length() > 100 || r.getAddress().trim().length() > 100) {
+            return "Names and addresses can be at most 100 characters.";
+        }
+        if (r.getZipcode() == null || !r.getZipcode().trim().matches("\\d{5}")) {
+            return "Zip codes are 5 digits.";
+        }
+        if (!LocationDAO.ALLOWED_TYPES.containsAll(r.getLocationTypes())) {
+            return "Location type must be one of: " + String.join(", ", LocationDAO.ALLOWED_TYPES) + ".";
+        }
+        //the pin the user placed on the form's map; approving puts the location there
+        Double lat = r.getLatitude();
+        Double lng = r.getLongitude();
+        if (lat == null || lng == null) {
+            return "Please place a pin on the map where the spot is.";
+        }
+        if (!Double.isFinite(lat) || !Double.isFinite(lng)
+                || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+            return "Those map coordinates aren't valid.";
+        }
+        //the photo is optional: a request without one is saved with an empty imageURL
+        String image = r.getImageURL() == null ? "" : r.getImageURL().trim();
+        if (!image.isEmpty() && (!image.matches("(?i)https?://.+") || image.length() > 500)) {
+            return "The photo link must be a web address starting with https://";
+        }
+        if (r.getCity() == null || r.getCity().isBlank()) {
+            r.setCity("Los Angeles");
+        }
+        if (r.getState() == null || r.getState().isBlank()) {
+            r.setState("CA");
+        }
+        r.setCity(r.getCity().trim());
+        r.setState(r.getState().trim().toUpperCase());
+        if (r.getCity().length() > 50) {
+            return "City names can be at most 50 characters.";
+        }
+        if (!r.getState().matches("[A-Z]{2}")) {
+            return "State should be a 2-letter code, like CA.";
+        }
+        r.setLocationName(r.getLocationName().trim());
+        r.setAddress(r.getAddress().trim());
+        r.setZipcode(r.getZipcode().trim());
+        r.setImageURL(image);
+        return null;
+    }
+
+    //one request as JSON -----------------------------------------
+    private static Map<String, Object> toJson(LocationRequest r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("requestID", r.getRequestID());
+        m.put("requesterUsername", r.getRequesterUsername());
+        m.put("locationName", r.getLocationName());
+        m.put("address", r.getAddress());
+        m.put("city", r.getCity());
+        m.put("state", r.getState());
+        m.put("zipcode", r.getZipcode());
+        m.put("latitude", r.getLatitude());
+        m.put("longitude", r.getLongitude());
+        m.put("locationTypes", r.getLocationTypes());
+        m.put("imageURL", r.getImageURL());
+        m.put("reviewStatus", r.getReviewStatus());
+        // milliseconds since 1970, so JavaScript can do new Date(ms)
+        m.put("createdTime", r.getCreatedTime() == null ? null : r.getCreatedTime().getTime());
+        return m;
     }
 }

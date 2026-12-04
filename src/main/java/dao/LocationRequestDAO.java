@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +19,8 @@ public class LocationRequestDAO {
 			"SELECT q.*, u.Username AS requesterUsername FROM Requests q JOIN Users u ON q.UserID = u.UserID ";
 
 	public int create(LocationRequest r) throws SQLException {
-		String sql = "INSERT INTO Requests (UserID, locationName, Address, City, State, Zipcode, locationType, imageURL) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO Requests (UserID, locationName, Address, City, State, Zipcode, locationType, imageURL, Latitude, Longitude) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		try (Connection conn = DatabaseConnection.getConnection();
 		PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			stmt.setInt(1, r.getUserID());
@@ -29,6 +31,9 @@ public class LocationRequestDAO {
 			stmt.setString(6, r.getZipcode());
 			stmt.setString(7, LocationDAO.joinTypes(r.getLocationTypes()));
 			stmt.setString(8, r.getImageURL());
+			// where the user pinned it on the request form's map
+			stmt.setObject(9, r.getLatitude(), Types.DECIMAL);
+			stmt.setObject(10, r.getLongitude(), Types.DECIMAL);
 			stmt.executeUpdate();
 			try (ResultSet keys = stmt.getGeneratedKeys()) {
 				return keys.next() ? keys.getInt(1) : -1;
@@ -46,11 +51,12 @@ public class LocationRequestDAO {
 	}
 
 	// Turns a pending request into a real location. An admin supplies the map coordinates.
+	// A request without a photo has an empty imageURL; the location gets NULL (no photo) instead.
 	// Returns the new LocationID, or -1 if the request does not exist or was already handled.
 	// Throws SQLException with error code 1062 if a location with that name and address already exists.
 	public int approve(int requestID, int adminID, double latitude, double longitude) throws SQLException {
 		String insert = "INSERT INTO Locations (locationName, Address, City, State, Zipcode, Latitude, Longitude, locationType, imageURL) "
-				+ "SELECT locationName, Address, City, State, Zipcode, ?, ?, locationType, imageURL "
+				+ "SELECT locationName, Address, City, State, Zipcode, ?, ?, locationType, NULLIF(imageURL, '') "
 				+ "FROM Requests WHERE RequestID = ? AND reviewStatus = 'Pending'";
 		String mark = "UPDATE Requests SET reviewStatus = 'Approved', ReviewedID = ?, Latitude = ?, Longitude = ? "
 				+ "WHERE RequestID = ?";

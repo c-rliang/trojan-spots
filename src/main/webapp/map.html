@@ -8,6 +8,7 @@
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 	<link rel="stylesheet" href="css/map.css">
+	<link rel="stylesheet" href="css/locationRequests.css">
 </head>
 <body>
 	<!-- Icon sprite: use with <svg class="icon"><use href="#i-name"></use></svg> -->
@@ -28,6 +29,7 @@
 		<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></symbol>
 		<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></symbol>
 		<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6 6 0 0 1 11 0"/></symbol>
+		<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 	</svg>
 
 	<header class="navbar">
@@ -40,8 +42,8 @@
 		</a>
 
 		<nav class="nav-actions" aria-label="Main">
-			<!-- TODO: open the Add Location request form -->
-			<button type="button" class="nav-button" aria-label="Add Location (coming soon)" title="Coming soon">
+			<!-- Opens the request form below (js/locationRequests.js); logged out, it goes to the login page -->
+			<button type="button" id="requestLocationButton" class="nav-button" aria-label="Add Location" aria-haspopup="dialog">
 				<svg class="icon nav-icon" aria-hidden="true"><use href="#i-plus-circle"></use></svg>
 				<span class="nav-button-label">Add<br>Location</span>
 			</button>
@@ -49,10 +51,22 @@
 				<img src="assets/location.png" alt="" class="nav-icon-img">
 				<span>Explore</span>
 			</a>
-			<!-- TODO: show the signed-in user once login is wired up -->
-			<div class="user-chip">
-				<span class="avatar" aria-hidden="true">G</span>
-				<span class="user-name">Guest</span>
+			<!-- js/map.js fills this in from GET api/me: your profile when logged in, Log In otherwise.
+			     The arrow next to it (logged in only) opens My Profile / Log Out. -->
+			<div class="user-area">
+				<a id="user-chip" class="user-chip is-loading" href="login.html">
+					<span class="avatar" aria-hidden="true"></span>
+					<span class="user-name">Log In</span>
+				</a>
+				<button type="button" id="user-menu-button" class="user-menu-button"
+					aria-label="Account menu" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu" hidden>
+					<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+				</button>
+				<div id="user-menu" class="user-menu" hidden>
+					<a href="profile.html">My Profile</a>
+					<a href="admin.html" id="admin-link" hidden>Admin Dashboard</a>
+					<button type="button" data-action="logout">Log Out</button>
+				</div>
 			</div>
 		</nav>
 	</header>
@@ -105,8 +119,72 @@
 		</section>
 	</main>
 
+	<!-- Short messages such as "Saved Leavey Library", shown at the bottom of the page -->
+	<p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+	<!-- Add Location popup (js/locationRequests.js; the profile page has the same one) -->
+	<div id="locationRequestModal" class="request-modal hidden">
+		<div class="request-modal-content" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
+			<div class="request-modal-header">
+				<h2 id="requestModalTitle">Request a New Location</h2>
+				<button type="button" id="closeRequestModal" class="close-modal-button" aria-label="Close">&times;</button>
+			</div>
+
+			<p>Suggest a USC campus location to be added to Trojan Spots.</p>
+
+			<form id="locationRequestForm">
+				<label for="requestLocationName">Location Name</label>
+				<input type="text" id="requestLocationName" maxlength="100" required>
+
+				<label for="requestAddress">Address</label>
+				<input type="text" id="requestAddress" maxlength="100" required>
+
+				<div class="request-form-row">
+					<div>
+						<label for="requestCity">City</label>
+						<input type="text" id="requestCity" value="Los Angeles" readonly>
+					</div>
+					<div>
+						<label for="requestState">State</label>
+						<input type="text" id="requestState" value="CA" readonly>
+					</div>
+					<div>
+						<label for="requestZipcode">Zip Code</label>
+						<input type="text" id="requestZipcode" pattern="[0-9]{5}" maxlength="5" inputmode="numeric" required>
+					</div>
+				</div>
+
+				<p class="request-field-title">Map Pin</p>
+				<p class="request-hint">Click the map where the spot is. Drag the pin to adjust it.</p>
+				<div id="requestMap" class="request-map" aria-label="Map for placing the spot's pin"></div>
+				<p id="requestCoordinates" class="request-hint" aria-live="polite">No pin placed yet.</p>
+
+				<label for="requestLocationType">Location Type</label>
+				<select id="requestLocationType" required>
+					<option value="">Select a location type</option>
+					<option value="Restaurant">Restaurant</option>
+					<option value="Study Spot">Study Spot</option>
+					<option value="Cafe">Cafe</option>
+				</select>
+
+				<label for="requestImageURL">Image URL <span class="request-optional">(optional)</span></label>
+				<input type="url" id="requestImageURL" maxlength="500" placeholder="https://..." aria-describedby="requestImageHint">
+				<p id="requestImageHint" class="request-hint">A link to a photo of the spot. Leave it empty if you don't have one.</p>
+
+				<p id="requestMessage" role="alert"></p>
+
+				<div class="request-modal-actions">
+					<button type="button" id="cancelRequestButton" class="cancel-request-button">Cancel</button>
+					<button type="submit" class="submit-request-button">Submit Request</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
 	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+	<script src="js/userMenu.js"></script>
 	<script src="js/map.js"></script>
+	<script src="js/locationRequests.js"></script>
 </body>
 </html>

@@ -7,6 +7,9 @@
 
     <title>Trojan Spots - Admin Dashboard</title>
 
+    <!-- Leaflet: the small maps for placing a location's pin -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="css/admin.css">
 </head>
 
@@ -24,14 +27,30 @@
             <a href="map.html" class="nav-button">
 			    <img
 			        src="assets/location.png"
+			        alt=""
 			        class="explore-icon-img">
 			    <span>Explore</span>
 			</a>
+
+            <!-- js/admin.js fills in who is logged in; the menu has My Profile and Log Out -->
             <div class="admin-profile">
-                <div class="profile-circle">A</div>
-                <div>
-                    <strong>Admin</strong>
-                    <span>Administrator</span>
+                <button type="button"
+                        id="user-menu-button"
+                        class="user-menu-button"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        aria-controls="user-menu">
+                    <span class="profile-circle" id="nav-avatar" aria-hidden="true"></span>
+                    <span class="admin-name">
+                        <strong id="nav-name"></strong>
+                        <span id="nav-role" hidden>Administrator</span>
+                    </span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </button>
+
+                <div id="user-menu" class="user-menu" hidden>
+                    <a href="profile.html">My Profile</a>
+                    <button type="button" data-action="logout">Log Out</button>
                 </div>
             </div>
         </div>
@@ -43,12 +62,21 @@
 
     <!-- --------------------admin info------------------------- -->
     <section class="admin-header">
-        <div class="large-profile-circle">A</div>
+        <div class="large-profile-circle" id="large-avatar" aria-hidden="true"></div>
         <div>
             <h2>Admin Dashboard</h2>
             <p>Manage Trojan Spots</p>
         </div>
     </section>
+
+    <!-- Shown instead of the dashboard to visitors who aren't admins -->
+    <section id="access-message" class="access-message" hidden>
+        <h2>Admins only</h2>
+        <p>This page is for Trojan Spots administrators.</p>
+        <a href="map.html" class="primary-button">Back to Explore</a>
+    </section>
+
+    <div id="dashboard" hidden>
 
     <!-- --------------------tabs------------------------- -->
     <nav class="admin-tabs">
@@ -72,18 +100,30 @@
     </nav>
 
     <main class="dashboard-content">
+
+        <!-- Success and error messages from the last action -->
+        <p id="admin-message" class="admin-message" role="status" hidden></p>
+
 	<!-- --------------------location reqs------------------------- -->
         <section id="requests" class="tab-content active">
             <div class="section-heading">
                 <div>
-                    <h2>Pending Location Requests</h2>
+                    <h2>Location Requests</h2>
                     <p>Review locations submitted by Trojan Spots users.</p>
                 </div>
-                <span id="request-count" class="count-badge"> 0 Pending</span>
+                <div class="heading-tools">
+                    <label for="request-status" class="visually-hidden">Show requests</label>
+                    <select id="request-status" class="search-box">
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                    <span id="request-count" class="count-badge">0 Pending</span>
+                </div>
             </div>
-            
+
             <div id="request-list" class="card-list">
-                <!-- JavaScript inserts requests here -->
+                <p>Loading requests...</p>
             </div>
         </section>
 
@@ -98,12 +138,13 @@
                 <input
                     id="location-search"
                     class="search-box"
-                    type="text"
+                    type="search"
+                    aria-label="Search locations"
                     placeholder="Search locations...">
             </div>
 
             <div id="location-list" class="card-list">
-                <!-- JavaScript inserts locations -->
+                <p>Loading locations...</p>
             </div>
         </section>
 
@@ -117,28 +158,82 @@
                 <input
                     id="review-search"
                     class="search-box"
-                    type="text"
+                    type="search"
+                    aria-label="Search reviews"
                     placeholder="Search reviews...">
             </div>
-            
+
             <div id="review-list" class="card-list">
-                <!-- JavaScript inserts reviews -->
+                <p>Loading reviews...</p>
             </div>
 
         </section>
 
     </main>
 
+    </div>
+
+
+    <!-- --------------------approve request screen------------------------- -->
+
+    <div id="approve-modal" class="modal hidden">
+        <div class="modal-content wide" role="dialog" aria-modal="true" aria-labelledby="approve-title">
+            <div class="modal-header">
+                <h2 id="approve-title">Approve Location</h2>
+                <button
+                    type="button"
+                    class="close-button"
+                    data-close-modal
+                    aria-label="Close">
+                    &times;
+                </button>
+            </div>
+
+            <form id="approve-form">
+                <div class="request-summary">
+                    <h3 id="approve-name"></h3>
+                    <p id="approve-address"></p>
+                    <p id="approve-image"></p>
+                </div>
+
+                <!-- js/admin.js says whether the pin is the requester's or still needs placing -->
+                <p id="approve-hint" class="map-hint">
+                    Click the map where this spot is to place its pin (drag the pin to adjust).
+                </p>
+                <div id="approve-map" class="pin-map"></div>
+                <p id="approve-coordinates" class="coordinates">No pin placed yet.</p>
+
+                <p id="approve-message" class="form-message" role="alert"></p>
+
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        data-close-modal>
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="primary-button">
+                        Approve and Add to Map
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 
     <!-- --------------------edit location screen------------------------- -->
 
     <div id="edit-location-modal" class="modal hidden">
-        <div class="modal-content">
+        <div class="modal-content wide" role="dialog" aria-modal="true" aria-labelledby="edit-title">
             <div class="modal-header">
-                <h2>Edit Location</h2>
+                <h2 id="edit-title">Edit Location</h2>
                 <button
+                    type="button"
                     class="close-button"
-                    onclick="closeLocationModal()">
+                    data-close-modal
+                    aria-label="Close">
                     &times;
                 </button>
             </div>
@@ -150,24 +245,54 @@
                 <input
                     id="edit-location-name"
                     type="text"
+                    maxlength="100"
                     required>
-                <label for="edit-location-type">Location Type</label>
 
-                <input
-                    id="edit-location-type"
-                    type="text"
-                    required>
                 <label for="edit-location-address">Address</label>
 
                 <input
                     id="edit-location-address"
                     type="text"
+                    maxlength="100"
                     required>
+
+                <label for="edit-location-zipcode">Zip Code</label>
+
+                <input
+                    id="edit-location-zipcode"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]{5}"
+                    maxlength="5"
+                    required>
+
+                <fieldset class="checkbox-group">
+                    <legend>Location Type</legend>
+                    <div id="edit-location-types"></div>
+                </fieldset>
+
+                <fieldset class="checkbox-group">
+                    <legend>Features</legend>
+                    <div id="edit-location-features"></div>
+                </fieldset>
+
+                <label for="edit-location-description">Description</label>
+                <textarea
+                    id="edit-location-description"
+                    maxlength="500"
+                    rows="3"></textarea>
+
+                <p class="map-hint">Pin on the map (click or drag to move it):</p>
+                <div id="edit-map" class="pin-map"></div>
+                <p id="edit-coordinates" class="coordinates"></p>
+
+                <p id="edit-message" class="form-message" role="alert"></p>
+
                 <div class="modal-actions">
                     <button
                         type="button"
                         class="secondary-button"
-                        onclick="closeLocationModal()">
+                        data-close-modal>
                         Cancel
                     </button>
                     <button
@@ -180,6 +305,10 @@
 
         </div>
     </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/userMenu.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

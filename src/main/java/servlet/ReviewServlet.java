@@ -20,16 +20,16 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import model.Location;
 import model.Review;
-import model.User;
 import service.ReviewService;
+import util.SessionUser;
 
 /*
  * Reviews API (all responses are JSON):
  *   GET    /api/reviews?locationID=3&sort=newest|highest|lowest  -> a location's reviews + average (anyone)
  *   GET    /api/reviews?mine=true                                -> the logged-in user's reviews (profile page)
+ *   GET    /api/reviews?all=true                                 -> every review, newest first (admin dashboard)
  *   POST   /api/reviews                  body {locationID, starRating, reviewText}  (logged in)
  *   PUT    /api/reviews?reviewID=7       body {starRating, reviewText}              (author only)
  *   DELETE /api/reviews?reviewID=7                                                  (author or admin)
@@ -55,6 +55,21 @@ public class ReviewServlet extends HttpServlet {
 				List<Review> mine = reviewDAO.getByUser(currentUserID);
 				Map<String, Object> body = new LinkedHashMap<>();
 				body.put("reviews", toJsonList(mine, currentUserID));
+				sendJson(response, HttpServletResponse.SC_OK, body);
+				return;
+			}
+
+			if ("true".equals(request.getParameter("all"))) {
+				if (currentUserID == null) {
+					sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Please log in.");
+					return;
+				}
+				if (!isAdmin(request)) {
+					sendError(response, HttpServletResponse.SC_FORBIDDEN, "Admin access required.");
+					return;
+				}
+				Map<String, Object> body = new LinkedHashMap<>();
+				body.put("reviews", toJsonList(reviewDAO.getAll(), currentUserID));
 				sendJson(response, HttpServletResponse.SC_OK, body);
 				return;
 			}
@@ -194,33 +209,13 @@ public class ReviewServlet extends HttpServlet {
 
 	// ---------- session helpers ----------
 
-	/*
-	 * The login servlet is expected to store the logged-in User as session attribute "user"
-	 * (what UserDAO.login returns). A plain Integer "userID" attribute also works.
-	 */
+	// Who is logged in comes from util.SessionUser, which LoginServlet fills in (SessionUser.logIn)
 	static Integer currentUserID(HttpServletRequest request) {
-		HttpSession session = request.getSession(false);
-		if (session == null) {
-			return null;
-		}
-		Object user = session.getAttribute("user");
-		if (user instanceof User) {
-			return ((User) user).getId();
-		}
-		Object id = session.getAttribute("userID");
-		return (id instanceof Integer) ? (Integer) id : null;
+		return SessionUser.id(request);
 	}
 
 	static boolean isAdmin(HttpServletRequest request) {
-		HttpSession session = request.getSession(false);
-		if (session == null) {
-			return false;
-		}
-		Object user = session.getAttribute("user");
-		if (user instanceof User) {
-			return ((User) user).getAdminStatus();
-		}
-		return Boolean.TRUE.equals(session.getAttribute("isAdmin"));
+		return SessionUser.isAdmin(request);
 	}
 
 	// ---------- JSON helpers ----------

@@ -139,6 +139,19 @@ public class ReviewDAO {
 		return query(BASE_SELECT + "WHERE r.UserID = ? ORDER BY r.postedTime DESC", userID);
 	}
 
+	// Every review, newest first (admin dashboard)
+	public List<Review> getAll() throws SQLException {
+		List<Review> reviews = new ArrayList<>();
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(BASE_SELECT + "ORDER BY r.postedTime DESC, r.ReviewID DESC");
+				ResultSet rs = stmt.executeQuery()) {
+			while (rs.next()) {
+				reviews.add(mapRow(rs));
+			}
+		}
+		return reviews;
+	}
+
 	private List<Review> query(String sql, int id) throws SQLException {
 		List<Review> reviews = new ArrayList<>();
 		try (Connection conn = DatabaseConnection.getConnection();

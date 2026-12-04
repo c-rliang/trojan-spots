@@ -4,7 +4,12 @@
  *
  * Locations come from GET api/locations (servlet.LocationServlet) and the standard
  * tags used for filters and chips from GET api/tags (servlet.TagServlet). The review
- * preview uses GET api/reviews (servlet.ReviewServlet, on the reviews branch).
+ * preview uses GET api/reviews (servlet.ReviewServlet).
+ *
+ * Logged in (GET api/me, servlet.CurrentUserServlet): the header shows the user and links
+ * to their profile, and the bookmark buttons save spots with api/favorites
+ * (servlet.FavoriteServlet). Saved spots get a gold-ringed bookmark pin on the map.
+ * Logged out: the header and the bookmark buttons lead to the login page.
  */
 (function () {
 	"use strict";
@@ -13,6 +18,9 @@
 	var DEFAULT_ZOOM = 16;
 	var REVIEW_PREVIEW_LIMIT = 3;
 	var SEARCH_DELAY = 300; // ms to wait after the last keystroke before searching
+	var TOAST_TIME = 4000; // ms a message stays at the bottom of the page
+	var LOGIN_PAGE = "login.html";
+	var PROFILE_PAGE = "profile.html";
 
 	// Icons for the standard tags (keyed by stored value). A tag added later without an icon gets i-tag.
 	var TAG_ICONS = {
@@ -28,10 +36,14 @@
 	var locationsById = new Map(); // the locations currently on the map
 	var markersById = new Map();
 	var cardsById = new Map();
-	var savedIds = new Set(); // Bookmarks are kept in memory only until favorites are wired up
+	var currentUser = null; // from api/me; null when logged out
+	var savedIds = new Set(); // the logged-in user's favorite location IDs
+	var savingIds = new Set(); // favorites with a save/remove request still on its way
+	var savedLegend = null; // map key for the saved-spot pin
 	var selectedId = null;
 	var filterRequest = 0; // lets a slow, older filter request be ignored
 	var searchTimer = null;
+	var toastTimer = null;
 
 	var exploreView = document.getElementById("explore-view");
 	var detailView = document.getElementById("detail-view");
@@ -42,19 +54,47 @@
 	var tagFilters = document.getElementById("tag-filters");
 	var filterStatus = document.getElementById("filter-status");
 	var applyButton = filtersForm.querySelector(".apply-button");
+	var userChip = document.getElementById("user-chip");
+	var userMenuButton = document.getElementById("user-menu-button");
+	var adminLink = document.getElementById("admin-link");
+	var toast = document.getElementById("toast");
+
+	// The arrow next to the user's name: My Profile / Log Out (js/userMenu.js)
+	var userMenu = TrojanUserMenu.attach(userMenuButton, document.getElementById("user-menu"), {
+		onLoggedOut: function () {
+			setCurrentUser(null);
+			showToast("You're logged out.");
+		}
+	});
 
 	// ---------- data ----------
 
-	// Resolves with the parsed JSON body; rejects with the server's {"error"} message or the HTTP status
-	function getJson(url) {
-		return fetch(url, { headers: { "Accept": "application/json" } }).then(function (res) {
+	// Resolves with the parsed JSON body. Rejects with an Error carrying the server's {"error"}
+	// message (or the HTTP status) and the status code as error.status.
+	function requestJson(url, options) {
+		options = options || {};
+		var headers = { "Accept": "application/json" };
+		if (options.json !== undefined) {
+			headers["Content-Type"] = "application/json";
+		}
+		return fetch(url, {
+			method: options.method || "GET",
+			headers: headers,
+			body: options.json !== undefined ? JSON.stringify(options.json) : undefined
+		}).then(function (res) {
 			return res.json().catch(function () { return {}; }).then(function (body) {
 				if (!res.ok) {
-					throw new Error(body.error || "Request failed (" + res.status + ")");
+					var error = new Error(body.error || "Request failed (" + res.status + ")");
+					error.status = res.status;
+					throw error;
 				}
 				return body;
 			});
 		});
+	}
+
+	function getJson(url) {
+		return requestJson(url);
 	}
 
 	function loadTags() {
@@ -73,6 +113,24 @@
 		}
 		return getJson("api/reviews?locationID=" + encodeURIComponent(loc.locationID) + "&sort=newest")
 			.then(function (body) { return (body.reviews || []).slice(0, REVIEW_PREVIEW_LIMIT); });
+	}
+
+	// Resolves with the logged-in user, or null when logged out
+	function loadCurrentUser() {
+		return getJson("api/me").then(function (body) { return body.loggedIn ? body.user : null; });
+	}
+
+	// Resolves with the IDs of the logged-in user's favorite spots
+	function loadFavoriteIds() {
+		return getJson("api/favorites").then(function (body) {
+			return (body.favorites || []).map(function (loc) { return loc.locationID; });
+		});
+	}
+
+	function sendFavorite(id, save) {
+		return save
+			? requestJson("api/favorites", { method: "POST", json: { locationID: id } })
+			: requestJson("api/favorites?locationID=" + encodeURIComponent(id), { method: "DELETE" });
 	}
 
 	// ---------- small helpers ----------
@@ -204,18 +262,22 @@
 			+ "</figure>";
 	}
 
+	// Logged out, the button leads to the login page instead of saving
 	function bookmarkHtml(loc) {
 		var saved = savedIds.has(loc.locationID);
 		return '<button type="button" class="bookmark-button" data-bookmark="' + loc.locationID + '"'
-			+ ' aria-pressed="' + saved + '" aria-label="Save ' + escapeHtml(loc.locationName) + '">'
+			+ ' aria-pressed="' + saved + '" aria-label="Save ' + escapeHtml(loc.locationName) + '"'
+			+ ' title="' + (currentUser ? (saved ? "Saved" : "Save") : "Log in to save spots") + '">'
 			+ icon("i-bookmark") + "</button>";
 	}
 
 	// ---------- map ----------
 
+	// Every pin has both a dot and a bookmark; CSS shows the bookmark on saved spots (.is-saved)
 	var PIN_SVG = '<span class="pin"><svg viewBox="0 0 30 40" aria-hidden="true">'
 		+ '<path class="pin-body" d="M15 1C7.3 1 1 7.1 1 14.7 1 24.6 15 39 15 39s14-14.4 14-24.3C29 7.1 22.7 1 15 1z"/>'
-		+ '<circle class="pin-dot" cx="15" cy="14.5" r="5"/></svg></span>';
+		+ '<circle class="pin-dot" cx="15" cy="14.5" r="5"/>'
+		+ '<path class="pin-bookmark" d="M10.5 8.5h9v12l-4.5-3-4.5 3z"/></svg></span>';
 
 	function initMap() {
 		map = L.map("map", { center: USC_CENTER, zoom: DEFAULT_ZOOM });
@@ -224,6 +286,42 @@
 			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 		}).addTo(map);
 		markerLayer = L.layerGroup().addTo(map);
+
+		// A small key in the corner explaining the saved-spot pin; shown only when one is on the map
+		savedLegend = L.control({ position: "bottomleft" });
+		savedLegend.onAdd = function () {
+			var el = L.DomUtil.create("div", "map-legend");
+			el.innerHTML = '<span class="pin-marker is-saved" aria-hidden="true">' + PIN_SVG + "</span>Your saved spots";
+			return el;
+		};
+	}
+
+	var legendShown = false;
+
+	function updateLegend() {
+		var anySavedPin = Array.from(markersById.keys()).some(function (id) { return savedIds.has(id); });
+		if (anySavedPin !== legendShown) {
+			if (anySavedPin) {
+				savedLegend.addTo(map);
+			} else {
+				savedLegend.remove();
+			}
+			legendShown = anySavedPin;
+		}
+	}
+
+	// Saved spots get the bookmark pin, sit above the other pins and say "saved" to screen readers
+	function updateMarker(id) {
+		var marker = markersById.get(id);
+		var loc = locationsById.get(id);
+		if (!marker || !loc) {
+			return;
+		}
+		var saved = savedIds.has(id);
+		var el = marker.getElement();
+		el.classList.toggle("is-saved", saved);
+		el.setAttribute("aria-label", loc.locationName + (saved ? ", saved" : ""));
+		marker.setZIndexOffset(id === selectedId ? 1000 : saved ? 500 : 0);
 	}
 
 	function addMarker(loc) {
@@ -246,7 +344,6 @@
 		// Enter handling relies on the old "keypress" event, which isn't always fired)
 		var el = marker.getElement();
 		el.setAttribute("role", "button");
-		el.setAttribute("aria-label", loc.locationName);
 		el.addEventListener("keydown", function (event) {
 			if (event.key === "Enter" || event.key === " ") {
 				event.preventDefault();
@@ -255,6 +352,7 @@
 		});
 
 		markersById.set(loc.locationID, marker);
+		updateMarker(loc.locationID); // sets the aria-label too
 	}
 
 	function fitToMarkers() {
@@ -417,9 +515,8 @@
 
 	function highlight(id) {
 		markersById.forEach(function (marker, markerId) {
-			var isSelected = markerId === id;
-			marker.getElement().classList.toggle("is-selected", isSelected);
-			marker.setZIndexOffset(isSelected ? 1000 : 0);
+			marker.getElement().classList.toggle("is-selected", markerId === id);
+			updateMarker(markerId); // puts the selected pin on top
 		});
 		cardsById.forEach(function (card, cardId) {
 			card.classList.toggle("is-selected", cardId === id);
@@ -466,14 +563,127 @@
 		}
 	}
 
-	function toggleBookmark(id) {
-		if (savedIds.has(id)) {
-			savedIds.delete(id);
-		} else {
+	// ---------- favorites ----------
+
+	// Shows a spot as saved or not everywhere it appears: bookmark buttons, its pin and the map key
+	function showSaved(id, saved) {
+		if (saved) {
 			savedIds.add(id);
+		} else {
+			savedIds.delete(id);
 		}
 		document.querySelectorAll('[data-bookmark="' + id + '"]').forEach(function (button) {
-			button.setAttribute("aria-pressed", String(savedIds.has(id)));
+			button.setAttribute("aria-pressed", String(saved));
+			button.title = saved ? "Saved" : "Save";
+		});
+		updateMarker(id);
+		updateLegend();
+	}
+
+	// Saves or un-saves right away, then puts it back if the server says no
+	function toggleBookmark(id) {
+		if (!currentUser) {
+			window.location.href = LOGIN_PAGE;
+			return;
+		}
+		if (savingIds.has(id)) {
+			return; // wait for the click before this one to finish
+		}
+		var save = !savedIds.has(id);
+		var name = locationsById.has(id) ? locationsById.get(id).locationName : "this spot";
+		showSaved(id, save);
+		savingIds.add(id);
+		sendFavorite(id, save).then(function () {
+			showToast(save ? "Saved " + name + "." : "Removed " + name + " from your saved spots.");
+		}).catch(function (error) {
+			console.error("Could not update favorite:", error);
+			showSaved(id, !save);
+			if (error.status === 401) {
+				setCurrentUser(null);
+				showToast("You've been logged out. Log in again to save spots.");
+			} else {
+				showToast(save ? "Couldn't save " + name + ". Please try again." : "Couldn't remove " + name + ". Please try again.");
+			}
+		}).then(function () {
+			savingIds.delete(id);
+		});
+	}
+
+	function showToast(message) {
+		clearTimeout(toastTimer);
+		toast.textContent = message;
+		toastTimer = setTimeout(function () { toast.textContent = ""; }, TOAST_TIME);
+	}
+
+	// ---------- logged-in user ----------
+
+	// The header link: the user's avatar and name going to their profile, or Log In
+	function renderUserChip() {
+		var avatar = userChip.querySelector(".avatar");
+		var name = userChip.querySelector(".user-name");
+		userChip.classList.remove("is-loading");
+		userMenuButton.hidden = !currentUser;
+		adminLink.hidden = !(currentUser && currentUser.adminStatus);
+		if (!currentUser) {
+			userMenu.close(false);
+			userChip.href = LOGIN_PAGE;
+			userChip.setAttribute("aria-label", "Log In"); // the name is hidden on small screens
+			avatar.innerHTML = icon("i-user");
+			name.textContent = "Log In";
+			return;
+		}
+		var displayName = currentUser.firstName || currentUser.username || "Profile";
+		var initial = displayName.charAt(0).toUpperCase();
+		userChip.href = PROFILE_PAGE;
+		userChip.setAttribute("aria-label", "Your profile (" + displayName + ")");
+		userMenuButton.setAttribute("aria-label", "Account menu for " + displayName);
+		// The profile picture, or the initial if there isn't one or it won't load
+		avatar.textContent = initial;
+		if (isImageUrl(currentUser.profilePictureURL)) {
+			var picture = document.createElement("img");
+			picture.alt = "";
+			picture.referrerPolicy = "no-referrer";
+			picture.addEventListener("error", function () {
+				avatar.textContent = initial;
+			});
+			picture.src = currentUser.profilePictureURL;
+			avatar.textContent = "";
+			avatar.appendChild(picture);
+		}
+		name.textContent = displayName;
+	}
+
+	// Logging out (or a session that ran out) clears the saved spots from the page too
+	function setCurrentUser(user) {
+		currentUser = user;
+		renderUserChip();
+		if (!user) {
+			Array.from(savedIds).forEach(function (id) { showSaved(id, false); });
+			document.querySelectorAll("[data-bookmark]").forEach(function (button) {
+				button.title = "Log in to save spots";
+			});
+		}
+	}
+
+	// Resolves once the header shows who is logged in and their saved spots are known.
+	// Never rejects: if this fails, the map still works as for a logged-out visitor.
+	function loadUserAndFavorites() {
+		return loadCurrentUser().then(function (user) {
+			currentUser = user;
+			renderUserChip();
+			if (!user) {
+				return;
+			}
+			return loadFavoriteIds().then(function (ids) {
+				savedIds = new Set(ids);
+			}).catch(function (error) {
+				console.error("Could not load favorites:", error);
+				showToast("Your saved spots couldn't be loaded right now.");
+			});
+		}).catch(function (error) {
+			console.error("Could not check who is logged in:", error);
+			currentUser = null;
+			renderUserChip();
 		});
 	}
 
@@ -517,6 +727,7 @@
 			addMarker(loc);
 		});
 		fitToMarkers();
+		updateLegend();
 
 		if (locations.length > 0) {
 			renderCards(locations);
@@ -645,8 +856,9 @@
 		tagFilters.innerHTML = '<p class="load-error" role="alert">Filters couldn\'t be loaded right now.</p>';
 	});
 
-	// Wait for the tags too, so the chips on the cards get their labels
-	Promise.all([loadLocations(), tagsLoaded]).then(function (results) {
+	// Wait for the tags too, so the chips on the cards get their labels, and for the
+	// logged-in user's favorites, so saved spots get their pin straight away
+	Promise.all([loadLocations(), tagsLoaded, loadUserAndFavorites()]).then(function (results) {
 		showLocations(results[0], null);
 
 		// Links like map.html?location=2 open with that spot selected
