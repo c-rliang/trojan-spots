@@ -1,1 +1,5 @@
 /build/
+
+# Local MySQL login (copy src/main/java/db.properties.example)
+db.properties
+.DS_Store

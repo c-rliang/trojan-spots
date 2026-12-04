@@ -327,3 +327,30 @@ a:focus-visible, button:focus-visible {
         font-size: 17px;
     }
 }
+
+/* "I am a..." on the sign-up form, styled like the text boxes */
+.input-row select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #111111;
+    font: inherit;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+/* Verify Email page (verify.html) */
+.verify-intro {
+    margin: -4px 0 20px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.input-row input.code-input {
+    letter-spacing: 6px;
+    font-weight: bold;
+}

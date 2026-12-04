@@ -6,6 +6,8 @@
  *   PUT/DELETE     api/locations?locationID=...     edit or delete a location
  *   GET            api/reviews?all=true             every review
  *   DELETE         api/reviews?reviewID=...         delete a review
+ *   GET            api/reports                      open reports of reviews
+ *   DELETE         api/reports?reviewID=...         dismiss a review's reports
  *
  * The server only answers these for admins; everyone else sees "Admins only" here.
  * Everything from the database is added to the page as text (never as HTML), because location
@@ -643,7 +645,29 @@ function displayReviews(reviewList = reviews) {
                 : el("p", "review-comment no-text", "No written review.")
         );
 
+        const reports = reportsByReview[review.reviewID] || [];
+        if (reports.length) {
+            card.classList.add("is-reported");
+            info.prepend(el("span", "report-badge", `Reported ${plural(reports.length, "time")}`));
+            const list = el("ul", "report-list");
+            reports.forEach((report) => {
+                const item = el("li");
+                item.append(el("strong", null, report.reason), ` by ${report.reporter}, ${formatDate(report.createdTime)}`);
+                if (report.details) {
+                    item.append(el("p", "report-details", `"${report.details}"`));
+                }
+                list.append(item);
+            });
+            info.append(list);
+        }
+
         const actions = el("div", "card-actions");
+        if (reports.length) {
+            const dismissButton = el("button", "secondary-button", "Dismiss Reports");
+            dismissButton.type = "button";
+            dismissButton.addEventListener("click", () => dismissReports(review));
+            actions.append(dismissButton);
+        }
         const deleteButton = el("button", "danger-button", "Delete Review");
         deleteButton.type = "button";
         deleteButton.addEventListener("click", () => deleteReview(review));
@@ -654,10 +678,22 @@ function displayReviews(reviewList = reviews) {
     });
 }
 
+// Open reports (GET api/reports), grouped by review: { reviewID: [report, ...] }
+let reportsByReview = {};
+
 async function loadReviews() {
     try {
-        const data = await api("GET", "api/reviews?all=true");
-        reviews = data.reviews;
+        const [reviewData, reportData] = await Promise.all([
+            api("GET", "api/reviews?all=true"),
+            api("GET", "api/reports")
+        ]);
+        reviews = reviewData.reviews;
+        reportsByReview = {};
+        reportData.reports.forEach((report) => {
+            (reportsByReview[report.reviewID] = reportsByReview[report.reviewID] || []).push(report);
+        });
+        const reportedCount = reviews.filter((review) => reportsByReview[review.reviewID]).length;
+        document.getElementById("report-count").textContent = `${reportedCount} reported`;
         filterReviews();
     }
     catch (error) {
@@ -665,14 +701,32 @@ async function loadReviews() {
     }
 }
 
+// dismiss reports --------------------------------------------
+async function dismissReports(review) {
+    try {
+        await api("DELETE", "api/reports?reviewID=" + encodeURIComponent(review.reviewID));
+        showMessage(`Dismissed the reports on ${review.username}'s review of ${review.locationName}.`, "success");
+        await loadReviews();
+    }
+    catch (error) {
+        console.error(error);
+        showMessage(error.message || "Unable to dismiss these reports.", "error");
+    }
+}
+
 
 // search reviews -------------------------------------------------
 
 const reviewSearch = document.getElementById("review-search");
+const reviewFilter = document.getElementById("review-filter");
 
 function filterReviews() {
     const search = reviewSearch.value.trim().toLowerCase();
+    const reportedOnly = reviewFilter.value === "reported";
     const filteredReviews = reviews.filter((review) => {
+        if (reportedOnly && !reportsByReview[review.reviewID]) {
+            return false;
+        }
         return (review.username.toLowerCase().includes(search)
             || review.locationName.toLowerCase().includes(search)
             || (review.reviewText || "").toLowerCase().includes(search));
@@ -681,6 +735,7 @@ function filterReviews() {
 }
 
 reviewSearch.addEventListener("input", filterReviews);
+reviewFilter.addEventListener("change", filterReviews);
 
 
 // delete review --------------------------------------------

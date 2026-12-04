@@ -361,3 +361,40 @@
 	margin: 0 0 4px;
 	font-size: 1.8rem;
 }
+
+/* Report a review (js/reviews.js openReportForm) */
+.ts-report-link {
+	font: inherit;
+	font-size: 13px;
+	border: 0;
+	padding: 2px 0;
+	background: none;
+	color: #6b6250;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.ts-report-link:hover {
+	color: #990000;
+}
+
+.ts-report-link:disabled {
+	text-decoration: none;
+	cursor: default;
+	color: #6b6250;
+}
+
+.ts-modal select.ts-report-select {
+	width: 100%;
+	box-sizing: border-box;
+	margin-bottom: 12px;
+	padding: 10px;
+	border: 1px solid #cfc6aa;
+	border-radius: 8px;
+	font: inherit;
+	background: #fff;
+}
+
+.ts-modal #ts-report-details {
+	min-height: 80px;
+}

@@ -117,6 +117,44 @@ public class UserDAO {
 		update("UPDATE Users SET Password = ? WHERE UserID = ?", PasswordUtil.hash(password), userID);
 	}
 
+	// Signing up again with an email that was never verified: the new details replace the pending ones
+	public void replacePendingDetails(int userID, String fname, String lname, String username, String password,
+			String userType) throws SQLException {
+		String sql = "UPDATE Users SET firstName = ?, lastName = ?, Username = ?, Password = ?, userType = ? "
+				+ "WHERE UserID = ? AND emailVerified = FALSE";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setString(1, fname);
+			stmt.setString(2, lname);
+			stmt.setString(3, username);
+			stmt.setString(4, PasswordUtil.hash(password));
+			stmt.setString(5, userType);
+			stmt.setInt(6, userID);
+			stmt.executeUpdate();
+		}
+	}
+
+	// Removes sign-ups that were never verified within a day, which frees their username and email
+	public int deleteStaleUnverified() throws SQLException {
+		String sql = "DELETE FROM Users WHERE emailVerified = FALSE AND createdTime < NOW() - INTERVAL 1 DAY";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			return stmt.executeUpdate();
+		}
+	}
+
+	// The account with this USC email (ignoring upper/lower case), or null
+	public User getByEmail(String email) throws SQLException {
+		String sql = "SELECT * FROM Users WHERE USCEmail = ?";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setString(1, email);
+			try (ResultSet rs = stmt.executeQuery()) {
+				return rs.next() ? mapRow(rs) : null;
+			}
+		}
+	}
+
 	// null removes the picture
 	public void updateProfilePicture(int userID, String url) throws SQLException {
 		update("UPDATE Users SET profilePictureURL = ? WHERE UserID = ?", url, userID);

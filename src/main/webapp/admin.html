@@ -153,14 +153,22 @@
             <div class="section-heading">
                 <div>
                     <h2>Reviews</h2>
-                    <p>View and remove reviews submitted by users.</p>
+                    <p>View and remove reviews submitted by users, and handle reports.</p>
                 </div>
-                <input
-                    id="review-search"
-                    class="search-box"
-                    type="search"
-                    aria-label="Search reviews"
-                    placeholder="Search reviews...">
+                <div class="heading-tools">
+                    <label for="review-filter" class="visually-hidden">Show reviews</label>
+                    <select id="review-filter" class="search-box">
+                        <option value="all">All reviews</option>
+                        <option value="reported">Reported only</option>
+                    </select>
+                    <span id="report-count" class="count-badge">0 reported</span>
+                    <input
+                        id="review-search"
+                        class="search-box"
+                        type="search"
+                        aria-label="Search reviews"
+                        placeholder="Search reviews...">
+                </div>
             </div>
 
             <div id="review-list" class="card-list">

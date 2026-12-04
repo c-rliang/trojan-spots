@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS LocationHours;
 DROP TABLE IF EXISTS Reviews;
 DROP TABLE IF EXISTS Requests;
 DROP TABLE IF EXISTS Favorites;
+DROP TABLE IF EXISTS ReviewReports;
 
 CREATE TABLE Users(
 	UserID INT AUTO_INCREMENT PRIMARY KEY,
@@ -22,7 +23,10 @@ CREATE TABLE Users(
     userType ENUM('Student','Professor','Staff','Alumni','Other') NOT NULL DEFAULT 'Other',
     profilePictureURL VARCHAR(500) NULL,
     emailVerified BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Email verification: the hashed 6-digit code, when it stops working, and wrong guesses so far
     verificationToken VARCHAR(128) NULL,
+    verificationExpires TIMESTAMP NULL,
+    verificationAttempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
     INDEX idx_users_token (verificationToken)
 );
 
@@ -101,6 +105,21 @@ CREATE TABLE Favorites(
     PRIMARY KEY (UserID, LocationID),
     FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
     FOREIGN KEY (LocationID) REFERENCES Locations(LocationID) ON DELETE CASCADE
+);
+
+-- A user flagging someone else's review for the admins. One report per user per review.
+-- Admins see open reports on the dashboard's Reviews tab; dismissing a review's reports deletes them,
+-- and deleting the review deletes them too.
+CREATE TABLE ReviewReports(
+    ReportID INT AUTO_INCREMENT PRIMARY KEY,
+    ReviewID INT NOT NULL,
+    UserID INT NOT NULL,
+    reason ENUM('Spam','Offensive','Off-topic','Inaccurate','Other') NOT NULL,
+    details VARCHAR(300) NULL,
+    createdTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_report_review_user (ReviewID, UserID),
+    FOREIGN KEY (ReviewID) REFERENCES Reviews(ReviewID) ON DELETE CASCADE,
+    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE
 );
 
 CREATE INDEX idx_locations_type_rating ON Locations(locationType, averageRating);

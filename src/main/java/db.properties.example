@@ -1,0 +1,17 @@
+# Copy this file to db.properties (same folder) and fill it in. db.properties is ignored by git,
+# so your passwords stay on your computer. After changing it: Project > Clean, then restart Tomcat.
+
+# MySQL
+db.url=jdbc:mysql://localhost/TrojanSpots?useSSL=false&allowPublicKeyRetrieval=true
+db.user=root
+db.password=your-mysql-password
+
+# Email for verification codes (Gmail). Leave mail.username or mail.password empty and the codes are
+# printed to the Eclipse Console instead.
+#   1. Turn on 2-Step Verification for the Gmail account: myaccount.google.com/security
+#   2. Create an app password: myaccount.google.com/apppasswords (16 letters; spaces are fine)
+#   3. Put the Gmail address and the app password below (not your normal Gmail password)
+mail.smtp.host=smtp.gmail.com
+mail.smtp.port=587
+mail.username=
+mail.password=

@@ -247,6 +247,131 @@
 		(starButtons[Math.max(0, rating - 1)] || textarea).focus();
 	}
 
+	// ---------- report pop-up (POST api/reports) ----------
+
+	var REPORT_REASONS = ["Spam", "Offensive", "Off-topic", "Inaccurate", "Other"]; // ReportDAO.REASONS
+	var REPORT_DETAILS_MAX = 300;
+
+	// options: { review, onReported() }
+	function openReportForm(options) {
+		var review = options.review;
+		var backdrop = el("div", "ts-modal-backdrop");
+		var modal = el("div", "ts-modal");
+		modal.setAttribute("role", "dialog");
+		modal.setAttribute("aria-modal", "true");
+		backdrop.appendChild(modal);
+
+		var title = el("h3", null, "Report this review");
+		title.id = "ts-report-title";
+		modal.setAttribute("aria-labelledby", title.id);
+		modal.appendChild(title);
+		modal.appendChild(el("p", "ts-modal-location",
+			"By " + (review.username || "Anonymous") + ". An admin will take a look."));
+
+		var form = el("form");
+		form.noValidate = true;
+		modal.appendChild(form);
+
+		var reasonLabel = el("label", "ts-label", "Why are you reporting it?");
+		reasonLabel.htmlFor = "ts-report-reason";
+		form.appendChild(reasonLabel);
+		var reason = el("select", "ts-report-select");
+		reason.id = "ts-report-reason";
+		var placeholder = el("option", null, "Choose a reason");
+		placeholder.value = "";
+		reason.appendChild(placeholder);
+		REPORT_REASONS.forEach(function (r) {
+			var opt = el("option", null, r);
+			opt.value = r;
+			reason.appendChild(opt);
+		});
+		form.appendChild(reason);
+
+		var detailsLabel = el("label", "ts-label", "Anything else? (optional)");
+		detailsLabel.htmlFor = "ts-report-details";
+		form.appendChild(detailsLabel);
+		var details = el("textarea");
+		details.id = "ts-report-details";
+		details.rows = 3;
+		details.maxLength = REPORT_DETAILS_MAX * 2; // the real limit is checked below in characters
+		form.appendChild(details);
+		var counter = el("div", "ts-counter");
+		form.appendChild(counter);
+
+		var message = el("div", "ts-message");
+		message.hidden = true;
+		form.appendChild(message);
+
+		var buttons = el("div", "ts-modal-buttons");
+		var cancel = el("button", "ts-btn ts-btn-secondary", "Cancel");
+		cancel.type = "button";
+		var submit = el("button", "ts-btn ts-btn-danger", "Send report");
+		submit.type = "submit";
+		buttons.appendChild(cancel);
+		buttons.appendChild(submit);
+		form.appendChild(buttons);
+
+		function updateCounter() {
+			var n = countCharacters(details.value.trim());
+			counter.textContent = n + " / " + REPORT_DETAILS_MAX + " characters";
+			counter.classList.toggle("ts-over", n > REPORT_DETAILS_MAX);
+		}
+		details.addEventListener("input", updateCounter);
+		updateCounter();
+
+		function close() {
+			document.removeEventListener("keydown", onKey);
+			backdrop.remove();
+		}
+		function onKey(e) {
+			if (e.key === "Escape") {
+				close();
+			}
+		}
+		document.addEventListener("keydown", onKey);
+		cancel.addEventListener("click", close);
+		backdrop.addEventListener("click", function (e) {
+			if (e.target === backdrop) {
+				close();
+			}
+		});
+
+		form.addEventListener("submit", function (e) {
+			e.preventDefault();
+			if (!reason.value) {
+				showMessage(message, "Please choose a reason.");
+				reason.focus();
+				return;
+			}
+			if (countCharacters(details.value.trim()) > REPORT_DETAILS_MAX) {
+				showMessage(message, "Please keep the details under " + REPORT_DETAILS_MAX + " characters.");
+				return;
+			}
+			submit.disabled = true;
+			request("POST", "api/reports", { reviewID: review.reviewID, reason: reason.value, details: details.value })
+				.then(function () {
+					close();
+					if (options.onReported) {
+						options.onReported("Thanks for letting us know. An admin will review it.");
+					}
+				})
+				.catch(function (err) {
+					if (err.status === 409) { // already reported: nothing more to do
+						close();
+						if (options.onReported) {
+							options.onReported(err.message);
+						}
+						return;
+					}
+					submit.disabled = false;
+					showMessage(message, err.message);
+				});
+		});
+
+		document.body.appendChild(backdrop);
+		reason.focus();
+	}
+
 	function confirmAndDelete(review, onDone, messageBox) {
 		if (!window.confirm("Delete your review" + (review.locationName ? " of " + review.locationName : "")
 				+ "? This cannot be undone.")) {
@@ -373,6 +498,23 @@
 				actions.appendChild(edit);
 				actions.appendChild(del);
 				li.appendChild(actions);
+			} else if (lastData && lastData.loggedIn) {
+				var reportRow = el("div", "ts-review-actions");
+				var report = el("button", "ts-report-link", "Report");
+				report.type = "button";
+				report.setAttribute("aria-label", "Report " + (r.username || "this") + "'s review");
+				report.addEventListener("click", function () {
+					openReportForm({
+						review: r,
+						onReported: function (text) {
+							report.disabled = true;
+							report.textContent = "Reported";
+							showMessage(message, text, "info");
+						}
+					});
+				});
+				reportRow.appendChild(report);
+				li.appendChild(reportRow);
 			}
 			return li;
 		}
@@ -385,7 +527,25 @@
 				.catch(function (err) { showMessage(message, err.message); });
 		}
 
-		reload();
+		// options.autoWrite: open the Write a Review form once the reviews load (the map's "Write a Review"
+		// button links here with ?write=1). Logged-out visitors get a link to log in instead.
+		reload().then(function () {
+			if (!options.autoWrite || !lastData) {
+				return;
+			}
+			if (lastData.loggedIn) {
+				writeButton.click();
+				return;
+			}
+			showMessage(message, "", "info");
+			message.appendChild(document.createTextNode("Please "));
+			var login = el("a", null, "log in");
+			login.href = "login.html";
+			message.appendChild(login);
+			message.appendChild(document.createTextNode(" to write a review."));
+			message.className = "ts-message ts-message-info";
+			message.hidden = false;
+		});
 		return { reload: reload };
 	}
 

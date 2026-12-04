@@ -18,7 +18,8 @@ import util.SessionUser;
  * Who is logged in, for page headers (JSON):
  *   GET /api/me -> {"loggedIn": false}
  *               or {"loggedIn": true, "user": {"userID", "username", "firstName", "lastName", "email",
- *                                              "userType", "adminStatus", "profilePictureURL"}}
+ *                                              "userType", "adminStatus", "profilePictureURL",
+ *                                              "emailVerified"}}
  * The password hash and verification token are never sent.
  */
 @WebServlet("/api/me")
@@ -60,6 +61,7 @@ public class CurrentUserServlet extends HttpServlet {
 		m.put("userType", user.getUserType());
 		m.put("adminStatus", user.getAdminStatus());
 		m.put("profilePictureURL", user.getProfilePicURL());
+		m.put("emailVerified", user.getEmailVerification());
 		return m;
 	}
 }
