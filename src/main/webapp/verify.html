@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | Trojan Spots</title>
+    <link rel="stylesheet" href="css/login.css">
+    <script src="js/verify.js" defer></script>
+</head>
+<!-- Enter the 6-digit code from the verification email. verify.html?email=... fills in the email
+     (sign-up and login send people here). -->
+<body>
+    <main class="auth-panel">
+        <div class="auth-card">
+            <img src="images/Trojan Spots.png" alt="Trojan Spots" class="auth-logo">
+            <h1>VERIFY EMAIL</h1>
+            <p id="verifyIntro" class="verify-intro">Enter the 6-digit code we emailed to your USC address.</p>
+
+            <form id="verifyForm" class="auth-form" novalidate>
+                <label for="email">USC Email</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="1"></rect>
+                        <path d="m3 6 9 7 9-7"></path>
+                    </svg>
+                    <input type="email" id="email" name="email" autocomplete="email" maxlength="100"
+                           placeholder="tommytrojan@usc.edu" required>
+                </div>
+
+                <label for="code">Verification Code</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                        <path d="M8 10V6a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                    <input type="text" id="code" name="code" class="code-input" inputmode="numeric"
+                           autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"
+                           placeholder="123456" aria-describedby="codeHint" required>
+                </div>
+                <p id="codeHint" class="field-hint">The code works for 15 minutes. Check your junk folder if you don't see it.</p>
+
+                <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+                <button type="submit" class="auth-button">Verify</button>
+            </form>
+
+            <div class="auth-divider"><span>or</span></div>
+            <button type="button" id="resendButton" class="auth-button auth-secondary">Send me a new code</button>
+            <p class="auth-footer">Already verified? <a href="login.html">Log In</a></p>
+        </div>
+    </main>
+</body>
+</html>

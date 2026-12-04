@@ -14,11 +14,13 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 import dao.UserDAO;
+import dao.VerificationDAO;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.User;
+import util.EmailVerification;
 import util.SessionUser;
 
 @WebServlet("/api/login")
@@ -26,6 +28,7 @@ public class LoginServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
 	private final UserDAO userDAO = new UserDAO();
+	private final VerificationDAO verificationDAO = new VerificationDAO();
 	private final Gson gson = new Gson();
 
 	@Override
@@ -50,6 +53,19 @@ public class LoginServlet extends HttpServlet {
 			User user = userDAO.login(identifier.trim(), password);
 			if (user == null) {
 				sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Incorrect username, email, or password.");
+				return;
+			}
+			if (!user.getEmailVerification()) {
+				// Right password, but the email isn't verified yet: send a code if there isn't a working one,
+				// and tell the page to go to verify.html (403 with needsVerification)
+				if (!verificationDAO.hasActiveCode(user.getId())) {
+					EmailVerification.sendNewCode(user);
+				}
+				Map<String, Object> body = new LinkedHashMap<>();
+				body.put("error", "Please verify your USC email first. Enter the code we emailed you.");
+				body.put("needsVerification", true);
+				body.put("email", user.getEmail());
+				sendJson(response, HttpServletResponse.SC_FORBIDDEN, body);
 				return;
 			}
 			SessionUser.logIn(request, user);

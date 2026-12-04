@@ -14,6 +14,11 @@
         message.classList.toggle("success", !!success);
     }
 
+    // The Verify Email page, with the email filled in. justSent: a code was emailed a moment ago.
+    function goToVerify(email, justSent) {
+        window.location.href = "verify.html?email=" + encodeURIComponent(email) + (justSent ? "&sent=1" : "");
+    }
+
     function invalid(text, input) {
         showMessage(text, false);
         input.focus();
@@ -76,6 +81,7 @@
             data.username = form.elements.username.value.trim();
             data.email = form.elements.email.value.trim().toLowerCase();
             data.confirmPassword = form.elements.confirmPassword.value;
+            data.userType = form.elements.userType.value;
             if (!validateRegistration(data)) {
                 return;
             }
@@ -102,6 +108,11 @@
             body: JSON.stringify(data)
         }).then(function (response) {
             return response.json().catch(function () { return {}; }).then(function (body) {
+                if (body.needsVerification && body.email) {
+                    // Right password, email not verified yet: go enter the code (LoginServlet sent one)
+                    goToVerify(body.email);
+                    return new Promise(function () {});
+                }
                 if (!response.ok) {
                     throw new Error(body.error || "Request failed (" + response.status + "). Please try again.");
                 }
@@ -112,14 +123,10 @@
                 if (body.registered !== true) {
                     throw new Error("The server returned an unexpected response. Please try again.");
                 }
-                form.reset();
-                document.querySelectorAll(".password-toggle").forEach(function (button) {
-                    if (button.getAttribute("aria-pressed") === "true") {
-                        button.click();
-                    }
-                });
-                showMessage("Account created! Use the Log In link below to sign in.", true);
-                document.querySelector(".auth-footer a").focus();
+                // The account has to be verified with the emailed code before it can log in
+                showMessage("Account created! Check your USC email for a 6-digit code...", true);
+                goToVerify(data.email, true);
+                return new Promise(function () {});
             } else {
                 if (!body.user) {
                     throw new Error("The server returned an unexpected response. Please try again.");

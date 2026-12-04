@@ -762,3 +762,41 @@ button:disabled {
         height: 240px;
     }
 }
+
+/* Reported reviews (Reviews tab) */
+.admin-card.is-reported {
+    border-left: 6px solid #990000;
+}
+
+.report-badge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #990000;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.report-list {
+    margin: 12px 0 0;
+    padding: 10px 14px 10px 30px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #ddd3a6;
+}
+
+.report-list li + li {
+    margin-top: 6px;
+}
+
+.report-details {
+    margin: 2px 0 0;
+    font-style: italic;
+    color: #555555;
+}
+
+.heading-tools {
+    flex-wrap: wrap;
+}
