@@ -1,0 +1,200 @@
+/* The "+ Add Location" pop-up (js/locationRequests.js), used on the map and profile pages.
+   Margins are set here because only the profile page's stylesheet resets them. */
+
+.request-modal {
+    position: fixed;
+    inset: 0;
+
+    background-color: rgba(0, 0, 0, 0.5);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* above the map page's header and map controls */
+    z-index: 3000;
+}
+
+.request-modal.hidden {
+    display: none;
+}
+
+.request-modal-content {
+    width: 600px;
+    max-width: 90%;
+
+    max-height: 90vh;
+    overflow-y: auto;
+
+    background-color: white;
+    color: #111111;
+    font-family: Arial, Helvetica, sans-serif;
+
+    padding: 30px;
+
+    border-radius: 12px;
+}
+
+.request-modal-content p {
+    margin: 0;
+}
+
+.request-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 10px;
+}
+
+.request-modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #990000;
+}
+
+.close-modal-button {
+    background: none;
+    border: none;
+    padding: 0 4px;
+
+    font-size: 30px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+#locationRequestForm {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    margin: 20px 0 0;
+}
+
+#locationRequestForm label {
+    margin-top: 10px;
+
+    font-weight: bold;
+}
+
+#locationRequestForm input,
+#locationRequestForm select {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 14px;
+    color: inherit;
+}
+
+#locationRequestForm input[readonly] {
+    background-color: #f4f4f4;
+}
+
+/* "Map Pin" isn't a <label> (the map isn't a form field), so it copies the label look */
+.request-modal-content .request-field-title {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* The small map for placing the spot's pin */
+.request-map {
+    height: 240px;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    cursor: crosshair;
+
+    /* keeps Leaflet's layers inside the pop-up */
+    position: relative;
+    z-index: 0;
+}
+
+.request-optional {
+    font-weight: normal;
+    color: #555555;
+}
+
+.request-hint {
+    font-size: 13px;
+    color: #555555;
+}
+
+.request-form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr;
+
+    gap: 12px;
+}
+
+.request-form-row div {
+    display: flex;
+    flex-direction: column;
+}
+
+.request-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.cancel-request-button,
+.submit-request-button {
+    border: none;
+    border-radius: 6px;
+
+    padding: 12px 20px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.cancel-request-button {
+    background-color: #ffdf70;
+    color: #990000;
+}
+
+.submit-request-button {
+    background-color: #990000;
+    color: white;
+}
+
+.submit-request-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#requestMessage {
+    min-height: 18px;
+    color: #990000;
+}
+
+@media (max-width: 520px) {
+    .request-modal-content {
+        padding: 20px;
+    }
+
+    .request-map {
+        height: 200px;
+    }
+
+    /* City and State side by side, Zip Code underneath */
+    .request-form-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .request-form-row div:last-child {
+        grid-column: 1 / -1;
+    }
+}

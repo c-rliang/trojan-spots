@@ -14,7 +14,11 @@ public class Location {
 	private double latitude;
 	private double longitude;
 	private List<String> locationTypes = new ArrayList<>();
+	private List<String> features = new ArrayList<>();
+	private List<OpeningHours> hours = new ArrayList<>();
 	private String imageURL;
+	private String imageCredit;
+	private String imageSourceURL;
 	private double averageRating;
 	private int reviewCount;
 	private Timestamp createdTime;
@@ -49,8 +53,20 @@ public class Location {
 	public List<String> getLocationTypes() { return locationTypes; }
 	public void setLocationTypes(List<String> locationTypes) { this.locationTypes = locationTypes; }
 
+	public List<String> getFeatures() { return features; }
+	public void setFeatures(List<String> features) { this.features = features; }
+
+	public List<OpeningHours> getHours() { return hours; }
+	public void setHours(List<OpeningHours> hours) { this.hours = hours; }
+
 	public String getImageURL() { return imageURL; }
 	public void setImageURL(String imageURL) { this.imageURL = imageURL; }
+
+	public String getImageCredit() { return imageCredit; }
+	public void setImageCredit(String imageCredit) { this.imageCredit = imageCredit; }
+
+	public String getImageSourceURL() { return imageSourceURL; }
+	public void setImageSourceURL(String imageSourceURL) { this.imageSourceURL = imageSourceURL; }
 
 	public double getAverageRating() { return averageRating; }
 	public void setAverageRating(double averageRating) { this.averageRating = averageRating; }

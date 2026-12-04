@@ -1,0 +1,786 @@
+
+/* General Styling */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #ffffff;
+    color: #111111;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Things the page shows and hides (menus, Cancel buttons, the password form) */
+[hidden] {
+    display: none !important;
+}
+
+/* Navigation Bar */
+
+.navbar {
+    background-color: #990000;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: contain;
+    background-color: white;
+}
+
+.brand-text h1 {
+    font-size: 26px;
+    margin-bottom: 4px;
+}
+
+.brand-text p {
+    font-size: 20px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-button {
+    background-color: #ffdf70;
+    color: #990000;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 14px 30px;
+    border-radius: 18px;
+}
+
+.nav-button:hover {
+    background-color: #ffcc33;
+}
+
+.nav-profile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* Picture and name: opens the menu with Account Settings and Log Out */
+.user-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: none;
+    border-radius: 40px;
+    padding: 4px 10px 4px 4px;
+    color: inherit;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.user-menu-button:hover,
+.user-menu-button[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.user-menu-button:focus-visible {
+    outline: 3px solid #ffcc33;
+    outline-offset: 2px;
+}
+
+.chevron {
+    font-size: 16px;
+}
+
+.user-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    min-width: 210px;
+    padding: 6px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.user-menu a,
+.user-menu button {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: #111111;
+    font-size: 17px;
+    font-weight: bold;
+    text-align: left;
+    text-decoration: none;
+}
+
+.user-menu a:hover,
+.user-menu button:hover,
+.user-menu a:focus-visible,
+.user-menu button:focus-visible {
+    background-color: #fcf4d8;
+    color: #990000;
+    outline: none;
+}
+
+/* Profile Avatars */
+
+.small-avatar,
+.profile-avatar {
+    background: linear-gradient(
+        135deg,
+        #fff9b0 0%,
+        #fff9b0 25%,
+        #ffed80 25%,
+        #ffed80 45%,
+        #ffdf48 45%,
+        #ffdf48 100%
+    );
+    color: #29252c;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* Profile picture, when the user has set one */
+.small-avatar img,
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.small-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 32px;
+}
+
+.profile-avatar {
+    width: 170px;
+    height: 170px;
+    font-size: 85px;
+    border: 7px solid white;
+    flex-shrink: 0;
+}
+
+/* Campus Banner */
+
+.profile-banner {
+    height: 190px;
+    background-color: #dce8f0;
+    background-image: url("../images/Profile Banner.png");
+    background-size: cover;
+    background-position: center;
+}
+
+/* Profile Information */
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: -40px 6% 40px;
+    position: relative;
+}
+
+.profile-info {
+    padding-top: 30px;
+}
+
+.profile-info h2 {
+    font-size: 38px;
+    margin-bottom: 6px;
+}
+
+.profile-info p {
+    font-size: 26px;
+}
+
+/* Main Profile Container */
+
+.profile-container {
+    width: 94%;
+    margin: 0 auto 50px;
+}
+
+/* Navigation Tabs */
+
+.profile-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(10px, 3.5vw, 60px);
+    border-bottom: 3px solid #d6d6d6;
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    padding: 12px 20px;
+    font-size: 25px;
+    color: #111111;
+}
+
+.tab-button:hover {
+    color: #990000;
+}
+
+.tab-button.active {
+    color: #990000;
+    font-weight: bold;
+    border-bottom-color: #990000;
+}
+
+/* Tab Content */
+
+.tab-content {
+    display: none;
+    padding: 35px 5px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.tab-content h2 {
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+/* Favorites */
+
+#favoritesList {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.favorite-card {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 10px 15px;
+    background-color: #fcf4d8;
+    border: 1px solid #d6d6d6;
+    border-radius: 7px;
+}
+
+.favorite-image {
+    width: 28%;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* The location's photo (or a plain panel) with its credit in the corner */
+figure.favorite-image {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: white;
+}
+
+.favorite-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.favorite-image.no-photo {
+    display: grid;
+    place-items: center;
+    background:
+        repeating-linear-gradient(135deg, rgba(153, 0, 0, 0.05) 0 12px, transparent 12px 24px),
+        linear-gradient(135deg, #ffeaa0, #ffd65c);
+    color: rgba(153, 0, 0, 0.7);
+    font-weight: bold;
+}
+
+/* Photographer and license, required for Creative Commons photos */
+.photo-credit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-width: 100%;
+    padding: 3px 8px;
+    border-top-left-radius: 6px;
+    background: rgba(28, 26, 20, 0.68);
+    color: white;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.photo-credit a {
+    color: inherit;
+    text-underline-offset: 2px;
+}
+
+.photo-credit a:focus-visible {
+    outline: 2px solid #ffcc33;
+}
+
+.favorite-info {
+    flex: 1;
+}
+
+.favorite-info h3 {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+/* The name opens the spot on the map */
+.favorite-info h3 a,
+.review-header h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.favorite-info h3 a:hover,
+.favorite-info h3 a:focus-visible,
+.review-header h3 a:hover,
+.review-header h3 a:focus-visible {
+    text-decoration: underline;
+}
+
+.rating {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag {
+    background-color: #ffdf70;
+    border: 1px solid #b5a25d;
+    border-radius: 20px;
+    padding: 4px 18px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Features (Wi-Fi, outlets, ...) are lighter than the type */
+.feature-tag {
+    background-color: white;
+    border-color: #d6c48a;
+    font-weight: normal;
+}
+
+.favorite-button {
+    color: #990000;
+    background-color: white;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 8px;
+    font-size: 24px;
+}
+
+/* My Reviews */
+
+#reviewsList {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.review-card {
+    background-color: #fcf4d8;
+    border: 1px solid #d6d6d6;
+    border-radius: 7px;
+    padding: 20px;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.review-stars {
+    color: #d4a017;
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.review-comment {
+    line-height: 1.5;
+}
+
+.review-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* My Location Requests */
+
+.tab-intro {
+    margin-bottom: 18px;
+    font-size: 17px;
+    color: #444444;
+}
+
+#requestsList {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.request-card {
+    background-color: #fcf4d8;
+    border: 1px solid #d6d6d6;
+    border-radius: 7px;
+    padding: 18px 20px;
+}
+
+.request-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 15px;
+    margin-bottom: 8px;
+}
+
+.request-header h3 {
+    font-size: 21px;
+}
+
+.request-status {
+    border: 1px solid;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background-color: white;
+    border-color: #c9a227;
+    color: #6b5300;
+}
+
+.status-approved {
+    background-color: #e3f4e6;
+    border-color: #7cc08a;
+    color: #1b6b2d;
+}
+
+.status-rejected {
+    background-color: #fde7e5;
+    border-color: #e2a19b;
+    color: #990000;
+}
+
+.request-address {
+    margin-bottom: 10px;
+    color: #333333;
+}
+
+.request-date {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #555555;
+}
+
+/* Account Settings */
+
+.account-settings {
+    max-width: 700px;
+    margin: 10px auto;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.settings-row label {
+    width: 150px;
+    font-size: 21px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.settings-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    background-color: #fcfaf5;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    font-size: 20px;
+}
+
+.settings-row input:focus {
+    outline: 2px solid #ffcc33;
+}
+
+.edit-button,
+.delete-button {
+    background-color: #fcfaf5;
+    color: #990000;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 12px 22px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.edit-button:hover,
+.delete-button:hover {
+    background-color: #990000;
+    color: white;
+}
+
+.settings-hint {
+    margin: -15px 0 25px 165px;
+    font-size: 15px;
+    color: #555555;
+}
+
+/* Change password (opens under the password row) */
+.password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: -10px 0 25px 165px;
+    padding: 20px;
+    background-color: #fcf4d8;
+    border: 1px solid #d6d6d6;
+    border-radius: 7px;
+}
+
+.password-form h3 {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.password-form label {
+    margin-top: 8px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.password-form input {
+    padding: 12px;
+    background-color: white;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    font-size: 18px;
+}
+
+.password-form input:focus {
+    outline: 2px solid #ffcc33;
+}
+
+.password-form .settings-hint {
+    margin: 0;
+}
+
+.password-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.save-button {
+    background-color: #990000;
+    color: white;
+    border: 1px solid #990000;
+    border-radius: 5px;
+    padding: 12px 22px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.save-button:hover {
+    background-color: #7a0000;
+}
+
+#settingsMessage {
+    text-align: center;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+#settingsMessage.is-error {
+    color: #990000;
+}
+
+#settingsMessage.is-success {
+    color: #1b6b2d;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        padding: 15px;
+    }
+
+    .brand-text h1 {
+        font-size: 20px;
+    }
+
+    .brand-text p {
+        font-size: 14px;
+    }
+
+    .logo {
+        width: 60px;
+        height: 60px;
+    }
+
+    /* Header buttons wrap and shrink instead of running off the side of the screen */
+    .nav-links {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .nav-links .nav-button,
+    .nav-links .request-location-button {
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-size: 16px;
+    }
+
+    .small-avatar {
+        width: 44px;
+        height: 44px;
+        font-size: 22px;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        font-size: 60px;
+    }
+
+    .profile-info h2 {
+        font-size: 28px;
+    }
+
+    .profile-info p {
+        font-size: 18px;
+    }
+
+    .profile-tabs {
+        gap: 5px;
+    }
+
+    .tab-button {
+        font-size: 16px;
+        padding: 12px 8px;
+    }
+
+    .favorite-card {
+        flex-wrap: wrap;
+    }
+
+    .favorite-image {
+        width: 100%;
+    }
+
+    .settings-row {
+        flex-wrap: wrap;
+    }
+
+    .settings-row label {
+        width: 100%;
+        text-align: left;
+    }
+
+    .settings-hint,
+    .password-form {
+        margin-left: 0;
+    }
+
+    .nav-profile #navUsername {
+        display: none;
+    }
+
+    .settings-row input {
+        font-size: 16px;
+    }
+}
+
+/* styling for add location */
+.request-location-button {
+    background-color: #ffdf70;
+    color: #990000;
+
+    border: none;
+    border-radius: 18px;
+
+    padding: 14px 25px;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.request-location-button:hover {
+    background-color: #ffcc33;
+}

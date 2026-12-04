@@ -93,6 +93,43 @@ public class UserDAO {
 		}
 	}
 
+	// True if a different account already uses this username (MySQL compares it ignoring upper/lower case)
+	public boolean usernameTakenByOther(String username, int userID) throws SQLException {
+		String sql = "SELECT 1 FROM Users WHERE Username = ? AND UserID <> ?";
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setString(1, username);
+			stmt.setInt(2, userID);
+			try (ResultSet rs = stmt.executeQuery()) {
+				return rs.next();
+			}
+		}
+	}
+
+	// Throws SQLException with error code 1062 if another account took the username first
+	public void updateUsername(int userID, String username) throws SQLException {
+		update("UPDATE Users SET Username = ? WHERE UserID = ?", username, userID);
+	}
+
+	// Stores the new password hashed, like register() does
+	public void updatePassword(int userID, String password) throws SQLException {
+		update("UPDATE Users SET Password = ? WHERE UserID = ?", PasswordUtil.hash(password), userID);
+	}
+
+	// null removes the picture
+	public void updateProfilePicture(int userID, String url) throws SQLException {
+		update("UPDATE Users SET profilePictureURL = ? WHERE UserID = ?", url, userID);
+	}
+
+	private void update(String sql, String value, int userID) throws SQLException {
+		try (Connection conn = DatabaseConnection.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(sql)) {
+			stmt.setString(1, value);
+			stmt.setInt(2, userID);
+			stmt.executeUpdate();
+		}
+	}
+
 	// Converts one database row into a User object
 	private User mapRow(ResultSet rs) throws SQLException {
 		User user = new User();
