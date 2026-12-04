@@ -44,6 +44,8 @@
 	var filterRequest = 0; // lets a slow, older filter request be ignored
 	var searchTimer = null;
 	var toastTimer = null;
+	var shownParams = null; // the api/locations filters behind the spots on the map (null = all)
+	var lastSurpriseId = null; // Surprise Me avoids picking the same spot twice in a row
 
 	var exploreView = document.getElementById("explore-view");
 	var detailView = document.getElementById("detail-view");
@@ -191,6 +193,15 @@
 		return '<ul class="chips">' + tagsFor(loc).map(function (tag) {
 			return '<li class="chip">' + escapeHtml(tag) + "</li>";
 		}).join("") + "</ul>";
+	}
+
+	// "Trending · 2 reviews this week" for the spots servlet.LocationServlet marks as trending
+	function trendingHtml(loc) {
+		if (!loc.trending) {
+			return "";
+		}
+		var count = loc.recentReviews === 1 ? "1 review" : loc.recentReviews + " reviews";
+		return '<p class="trending-badge"><span aria-hidden="true">🔥</span> Trending · ' + count + " this week</p>";
 	}
 
 	function ratingHtml(loc) {
@@ -374,6 +385,7 @@
 				+ '<div class="card-body">'
 				+ '<h3 class="card-title"><button type="button" class="card-link" data-select="' + loc.locationID + '">'
 				+ icon("i-pin") + "<span>" + escapeHtml(loc.locationName) + "</span></button></h3>"
+				+ trendingHtml(loc)
 				+ ratingHtml(loc)
 				+ chipsHtml(loc)
 				+ "</div></article>";
@@ -451,6 +463,7 @@
 			+ bookmarkHtml(loc)
 			+ "</div>"
 			+ '<div class="detail-body">'
+			+ trendingHtml(loc)
 			+ ratingHtml(loc)
 			+ chipsHtml(loc)
 			+ (loc.description ? '<p class="detail-description">' + escapeHtml(loc.description) + "</p>" : "")
@@ -717,6 +730,7 @@
 		var query = params ? params.get("q") : null;
 		var filtered = params ? Array.from(params.keys()).some(function (key) { return key !== "q"; }) : false;
 		var subject = matchSubject(query, filtered);
+		shownParams = params;
 
 		markerLayer.clearLayers();
 		locationsById.clear();
@@ -778,7 +792,8 @@
 		var request = ++filterRequest;
 		applyButton.disabled = true;
 		recommended.setAttribute("aria-busy", "true");
-		loadLocations(params).then(function (locations) {
+		// Returned so a caller can act once the map has reloaded (e.g. picking a suggestion)
+		return loadLocations(params).then(function (locations) {
 			if (request === filterRequest) {
 				showLocations(locations, params);
 			}
@@ -794,6 +809,180 @@
 			}
 		});
 	}
+
+	// ---------- search autocomplete ----------
+
+	var SUGGEST_DELAY = 120; // ms to wait after the last keystroke before asking for suggestions
+	var suggestionList = document.getElementById("search-suggestions");
+	var suggestions = []; // [{locationID, locationName}] currently shown
+	var activeSuggestion = -1; // highlighted with the arrow keys, -1 = none
+	var suggestTimer = null;
+	var suggestRequest = 0; // lets a slow, older request be ignored
+
+	// "Leavey Library" with the typed word start in bold, e.g. "lib" -> Leavey <strong>Lib</strong>rary
+	function highlightMatch(name, query) {
+		var lower = name.toLowerCase();
+		var q = query.trim().toLowerCase().replace(/\s+/g, " ");
+		var at = lower.indexOf(q);
+		while (at > 0 && lower.charAt(at - 1) !== " ") {
+			at = lower.indexOf(q, at + 1); // only matches at the start of a word count
+		}
+		if (at < 0 || !q) {
+			return escapeHtml(name);
+		}
+		return escapeHtml(name.slice(0, at)) + "<strong>" + escapeHtml(name.slice(at, at + q.length)) + "</strong>"
+			+ escapeHtml(name.slice(at + q.length));
+	}
+
+	function hideSuggestions() {
+		suggestions = [];
+		activeSuggestion = -1;
+		suggestionList.hidden = true;
+		suggestionList.innerHTML = "";
+		searchInput.setAttribute("aria-expanded", "false");
+		searchInput.removeAttribute("aria-activedescendant");
+	}
+
+	function renderSuggestions(list, query) {
+		if (list.length === 0) {
+			hideSuggestions();
+			return;
+		}
+		suggestions = list;
+		activeSuggestion = -1;
+		suggestionList.innerHTML = list.map(function (s, i) {
+			return '<li role="option" id="suggestion-' + i + '" class="suggestion" data-suggestion="' + i + '" aria-selected="false">'
+				+ icon("i-pin") + "<span>" + highlightMatch(s.locationName, query) + "</span></li>";
+		}).join("");
+		suggestionList.hidden = false;
+		searchInput.setAttribute("aria-expanded", "true");
+		searchInput.removeAttribute("aria-activedescendant");
+	}
+
+	function setActiveSuggestion(index) {
+		var items = suggestionList.querySelectorAll(".suggestion");
+		if (items.length === 0) {
+			return;
+		}
+		activeSuggestion = (index + items.length) % items.length; // wrap around at either end
+		items.forEach(function (item, i) {
+			item.setAttribute("aria-selected", String(i === activeSuggestion));
+		});
+		searchInput.setAttribute("aria-activedescendant", items[activeSuggestion].id);
+	}
+
+	function updateSuggestions() {
+		var query = searchInput.value.trim();
+		if (!query) {
+			hideSuggestions();
+			return;
+		}
+		var request = ++suggestRequest;
+		getJson("api/autocomplete?q=" + encodeURIComponent(query)).then(function (body) {
+			// Ignore answers to older keystrokes, or if the box lost focus meanwhile
+			if (request === suggestRequest && document.activeElement === searchInput) {
+				renderSuggestions(body.suggestions || [], query);
+			}
+		}).catch(function (error) {
+			console.error("Could not load suggestions:", error);
+			hideSuggestions();
+		});
+	}
+
+	// Opens the chosen spot. If it isn't on the map yet, search for it by name first.
+	function chooseSuggestion(index) {
+		var s = suggestions[index];
+		if (!s) {
+			return;
+		}
+		hideSuggestions();
+		if (locationsById.has(s.locationID)) {
+			selectLocation(s.locationID);
+			return;
+		}
+		searchInput.value = s.locationName;
+		applyFilters().then(function () {
+			if (locationsById.has(s.locationID)) {
+				selectLocation(s.locationID);
+			} else {
+				showToast(s.locationName + " is hidden by your filters. Clear them to see it.");
+			}
+		});
+	}
+
+	searchInput.addEventListener("input", function () {
+		clearTimeout(suggestTimer);
+		suggestTimer = setTimeout(updateSuggestions, SUGGEST_DELAY);
+	});
+
+	searchInput.addEventListener("keydown", function (event) {
+		if (suggestionList.hidden) {
+			return;
+		}
+		if (event.key === "ArrowDown") {
+			event.preventDefault();
+			setActiveSuggestion(activeSuggestion + 1);
+		} else if (event.key === "ArrowUp") {
+			event.preventDefault();
+			setActiveSuggestion(activeSuggestion - 1);
+		} else if (event.key === "Enter" && activeSuggestion >= 0) {
+			event.preventDefault(); // choose the suggestion instead of submitting the form
+			chooseSuggestion(activeSuggestion);
+		} else if (event.key === "Escape") {
+			event.stopPropagation();
+			hideSuggestions();
+		}
+	});
+
+	searchInput.addEventListener("blur", hideSuggestions);
+	filtersForm.addEventListener("submit", hideSuggestions); // Enter with nothing highlighted searches as before
+
+	// mousedown would take focus from the search box (and hide the list) before the click lands
+	suggestionList.addEventListener("mousedown", function (event) {
+		event.preventDefault();
+	});
+	suggestionList.addEventListener("click", function (event) {
+		var item = event.target.closest("[data-suggestion]");
+		if (item) {
+			chooseSuggestion(Number(item.dataset.suggestion));
+		}
+	});
+
+	// ---------- surprise me ----------
+
+	// "12.3%" for the chance a spot had of being picked
+	function formatChance(probability) {
+		var percent = probability * 100;
+		return (percent >= 10 ? Math.round(percent) : percent.toFixed(1)) + "%";
+	}
+
+	// Asks api/surprise for a random spot among the ones on the map (weighted by average rating,
+	// see servlet.SurpriseServlet) and opens it
+	function surpriseMe() {
+		var params = new URLSearchParams(shownParams ? shownParams.toString() : "");
+		if (lastSurpriseId !== null) {
+			params.set("exclude", lastSurpriseId);
+		}
+		surpriseButton.disabled = true;
+		getJson("api/surprise?" + params.toString()).then(function (pick) {
+			lastSurpriseId = pick.locationID;
+			if (!locationsById.has(pick.locationID)) {
+				showToast("Try " + pick.locationName + "!");
+				return;
+			}
+			selectLocation(pick.locationID);
+			showToast("Try " + pick.locationName + "! It had a " + formatChance(pick.probability)
+				+ " chance of being picked.");
+		}).catch(function (error) {
+			console.error("Could not pick a surprise spot:", error);
+			showToast(error.status === 404 ? "No spots match these filters." : "Couldn't pick a spot right now. Please try again.");
+		}).then(function () {
+			surpriseButton.disabled = false;
+		});
+	}
+
+	var surpriseButton = document.getElementById("surprise-button");
+	surpriseButton.addEventListener("click", surpriseMe);
 
 	// ---------- events ----------
 

@@ -80,11 +80,16 @@
 
 				<!-- Typing in the search box, Apply Filters and Clear All reload the map from api/locations -->
 				<form id="filters" class="filters" role="search">
-					<label class="search">
-						<span class="visually-hidden">Search for a location</span>
-						<input type="search" name="q" placeholder="Search for a location, e.g. Leavey Library" autocomplete="off" maxlength="100" enterkeyhint="search">
-						<svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-					</label>
+					<div class="search-wrap">
+						<label class="search">
+							<span class="visually-hidden">Search for a location</span>
+							<input type="search" name="q" placeholder="Search for a location, e.g. Leavey Library" autocomplete="off" maxlength="100" enterkeyhint="search"
+								role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false">
+							<svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+						</label>
+						<!-- Autocomplete suggestions while typing (js/map.js, api/autocomplete) -->
+						<ul id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Suggested locations" hidden></ul>
+					</div>
 
 					<!-- One group per tag category (Location Type, Features), built by js/map.js from GET api/tags -->
 					<div id="tag-filters" class="tag-filters"></div>
@@ -114,7 +119,11 @@
 		<section class="map-column" aria-label="Map and recommended spots">
 			<div id="map" class="map" role="region" aria-label="Map of USC campus spots"></div>
 
-			<h2 class="section-title">Recommended Spots</h2>
+			<div class="section-head">
+				<h2 class="section-title">Recommended Spots</h2>
+				<!-- Picks a random spot from the map, weighted by rating (js/map.js, api/surprise) -->
+				<button type="button" id="surprise-button" class="surprise-button">Surprise Me</button>
+			</div>
 			<div id="recommended" class="card-grid"></div>
 		</section>
 	</main>
