@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Trojan Spots</title>
+    <link rel="stylesheet" href="css/login.css">
+    <script src="js/login.js" defer></script>
+</head>
+<body>
+    <main class="auth-panel register-panel">
+        <div class="auth-card">
+            <img src="images/Trojan Spots.png" alt="Trojan Spots" class="auth-logo">
+            <h1>Create Account</h1>
+
+            <form id="registerForm" class="auth-form" novalidate>
+                <div class="name-fields">
+                    <div>
+                        <label for="firstName">First Name</label>
+                        <div class="input-row">
+                            <input type="text" id="firstName" name="firstName" autocomplete="given-name"
+                                   maxlength="50" placeholder="Tommy" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="lastName">Last Name</label>
+                        <div class="input-row">
+                            <input type="text" id="lastName" name="lastName" autocomplete="family-name"
+                                   maxlength="50" placeholder="Trojan" required>
+                        </div>
+                    </div>
+                </div>
+
+                <label for="username">Username</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="7" r="4"></circle>
+                        <path d="M4 22v-3a8 8 0 0 1 16 0v3"></path>
+                    </svg>
+                    <input type="text" id="username" name="username" autocomplete="username"
+                           minlength="3" maxlength="30" placeholder="tommytrojan"
+                           aria-describedby="usernameHint" required>
+                </div>
+                <p id="usernameHint" class="field-hint">3–30 characters: letters, numbers, periods, dashes, or underscores.</p>
+
+                <label for="email">USC Email</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="1"></rect>
+                        <path d="m3 6 9 7 9-7"></path>
+                    </svg>
+                    <input type="email" id="email" name="email" autocomplete="email" maxlength="100"
+                           placeholder="tommytrojan@usc.edu" required>
+                </div>
+
+                <label for="password">Password</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                        <path d="M8 10V6a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                    <input type="password" id="password" name="password" autocomplete="new-password"
+                           minlength="8" maxlength="128" placeholder="Create password"
+                           aria-describedby="passwordHint" required>
+                    <button type="button" class="password-toggle" data-password="password"
+                            aria-label="Show password" aria-controls="password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+                <p id="passwordHint" class="field-hint">8–128 characters, with at least one letter and one number.</p>
+
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                        <path d="M8 10V6a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                    <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password"
+                           minlength="8" maxlength="128" placeholder="Re-enter password" required>
+                    <button type="button" class="password-toggle" data-password="confirmPassword"
+                            aria-label="Show confirmation password" aria-controls="confirmPassword" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+
+                <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+                <button type="submit" class="auth-button">Create Account</button>
+            </form>
+
+            <p class="auth-footer">Already have an account? <a href="login.html">Log In</a></p>
+        </div>
+    </main>
+</body>
+</html>
