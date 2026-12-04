@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | Trojan Spots</title>
+    <link rel="stylesheet" href="css/login.css">
+    <script src="js/login.js" defer></script>
+</head>
+<body>
+    <main class="auth-panel">
+        <div class="auth-card">
+            <img src="images/Trojan Spots.png" alt="Trojan Spots" class="auth-logo">
+            <h1>WELCOME!</h1>
+
+            <form id="loginForm" class="auth-form" novalidate>
+                <label for="identifier">Username or USC Email</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="1"></rect>
+                        <path d="m3 6 9 7 9-7"></path>
+                    </svg>
+                    <input type="text" id="identifier" name="identifier" autocomplete="username"
+                           placeholder="Username or email" required>
+                </div>
+
+                <label for="password">Password</label>
+                <div class="input-row">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                        <path d="M8 10V6a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                    <input type="password" id="password" name="password" autocomplete="current-password"
+                           placeholder="Enter password" required>
+                </div>
+
+                <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+                <button type="submit" class="auth-button">Log In</button>
+            </form>
+
+            <div class="auth-divider"><span>or</span></div>
+            <a href="register.html" class="auth-button auth-secondary">Create Account</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -54,12 +54,13 @@ public class UserDAO {
 		}
 	}
 
-	// Returns the User if the username and password match, otherwise null
+	// Returns the User if the username or USC email and password match, otherwise null
 	public User login(String username, String password) throws SQLException {
-		String sql = "SELECT * FROM Users WHERE Username = ?";
+		String sql = "SELECT * FROM Users WHERE Username = ? OR USCEmail = ?";
 		try (Connection conn = DatabaseConnection.getConnection();
 		PreparedStatement stmt = conn.prepareStatement(sql)) {
 			stmt.setString(1, username);
+			stmt.setString(2, username);
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
 					User user = mapRow(rs);
