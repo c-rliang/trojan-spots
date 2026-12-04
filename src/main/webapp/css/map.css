@@ -1155,6 +1155,103 @@ figure.photo {
 	}
 }
 
+/* ---------- surprise me (next to the Recommended Spots heading) ---------- */
+
+.section-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 22px 0 14px;
+}
+
+.section-head .section-title {
+	margin: 0;
+}
+
+.surprise-button {
+	padding: 10px 22px;
+	border: 2px solid var(--cardinal);
+	border-radius: var(--radius-md);
+	background: var(--gold);
+	color: var(--cardinal);
+	font-size: 18px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.surprise-button:hover {
+	background: #ffe68f;
+}
+
+.surprise-button:focus-visible {
+	outline: 3px solid var(--cardinal);
+	outline-offset: 2px;
+}
+
+.surprise-button:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+/* ---------- trending badge (cards and detail view) ---------- */
+
+.trending-badge {
+	display: inline-block;
+	margin: 6px 0 0;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--cardinal);
+	color: var(--white);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* ---------- search autocomplete ---------- */
+
+.search-wrap {
+	position: relative;
+}
+
+.search-suggestions {
+	position: absolute;
+	top: calc(100% - 16px); /* just under the search box, inside its bottom margin */
+	left: 0;
+	right: 0;
+	z-index: 1000; /* above the Leaflet map */
+	margin: 0;
+	padding: 6px 0;
+	border: 1px solid var(--cream-line);
+	border-radius: var(--radius-md);
+	background: var(--white);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+	list-style: none;
+}
+
+.suggestion {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 16px;
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.suggestion .icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--cardinal);
+}
+
+.suggestion:hover,
+.suggestion[aria-selected="true"] {
+	background: var(--cream);
+}
+
+.suggestion strong {
+	color: var(--cardinal);
 /* "Write a Review" under a spot's reviews (js/map.js renderDetail) */
 .write-review-link {
 	display: inline-block;

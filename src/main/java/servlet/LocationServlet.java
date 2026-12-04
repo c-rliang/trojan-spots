@@ -22,6 +22,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Location;
 import model.OpeningHours;
+import service.TrendingService;
 import util.SessionUser;
 
 /*
@@ -308,6 +309,10 @@ public class LocationServlet extends HttpServlet {
 		m.put("imageSourceURL", loc.getImageSourceURL());
 		m.put("averageRating", loc.getAverageRating());
 		m.put("reviewCount", loc.getReviewCount());
+		// Trending this week (service.TrendingService, refreshed in the background)
+		Integer recentReviews = TrendingService.recentReviews(loc.getLocationID());
+		m.put("trending", recentReviews != null);
+		m.put("recentReviews", recentReviews == null ? 0 : recentReviews);
 		m.put("description", loc.getDescription());
 		List<Map<String, Object>> hours = new ArrayList<>();
 		for (OpeningHours h : loc.getHours()) {
