@@ -468,6 +468,10 @@
 				: "")
 			+ "</div>"
 			+ '<ul class="review-list" aria-busy="true"></ul>'
+			// Always offered, so spots with no reviews yet (e.g. just approved) can get their first one.
+			// reviews.html opens the Write a Review form straight away (or asks logged-out visitors to log in).
+			+ '<a class="write-review-link" href="reviews.html?locationID=' + loc.locationID + '&amp;write=1">'
+			+ "✎ Write a Review</a>"
 			+ "</section>"
 			+ "</div></div>";
 
@@ -477,7 +481,7 @@
 				return;
 			}
 			if (reviews.length === 0) {
-				list.outerHTML = '<p class="empty-note">No reviews yet.</p>';
+				list.outerHTML = '<p class="empty-note">No reviews yet. Be the first to write one!</p>';
 				return;
 			}
 			list.removeAttribute("aria-busy");

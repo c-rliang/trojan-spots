@@ -40,7 +40,12 @@
 					}
 				})
 				.catch(function () {});
-			TrojanReviews.mount(container, locationID);
+			// ?write=1 (the map's "Write a Review" button) opens the review form right away
+			var autoWrite = params.get("write") === "1";
+			if (autoWrite) {
+				history.replaceState(null, "", window.location.pathname + "?locationID=" + encodeURIComponent(locationID));
+			}
+			TrojanReviews.mount(container, locationID, { autoWrite: autoWrite });
 		})();
 	</script>
 </body>

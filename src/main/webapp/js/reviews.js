@@ -527,7 +527,25 @@
 				.catch(function (err) { showMessage(message, err.message); });
 		}
 
-		reload();
+		// options.autoWrite: open the Write a Review form once the reviews load (the map's "Write a Review"
+		// button links here with ?write=1). Logged-out visitors get a link to log in instead.
+		reload().then(function () {
+			if (!options.autoWrite || !lastData) {
+				return;
+			}
+			if (lastData.loggedIn) {
+				writeButton.click();
+				return;
+			}
+			showMessage(message, "", "info");
+			message.appendChild(document.createTextNode("Please "));
+			var login = el("a", null, "log in");
+			login.href = "login.html";
+			message.appendChild(login);
+			message.appendChild(document.createTextNode(" to write a review."));
+			message.className = "ts-message ts-message-info";
+			message.hidden = false;
+		});
 		return { reload: reload };
 	}
 
