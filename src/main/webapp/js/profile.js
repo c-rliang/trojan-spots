@@ -125,17 +125,17 @@ function fillAvatar(avatar, initial) {
 function displayProfile() {
 
     // First name on the page (like the map's header), username in Account Settings
-    const displayName = user.firstName || user.username;
+    const displayName = user.username || user.firstName;
 
     const initial = displayName.charAt(0).toUpperCase();
 
     document.getElementById("profileUsername").textContent =
-        displayName;
+        user.username;
 
     document.getElementById("navUsername").textContent =
         displayName;
 
-    fillAvatar(document.getElementById("profileAvatar"), initial);
+    fillAvatar(document.getElementById("profileAvatar"), user.username.charAt(0).toUpperCase());
 
     fillAvatar(document.getElementById("navAvatar"), initial);
 
