@@ -80,6 +80,15 @@ button:disabled {
     font-weight: bold;
     padding: 14px 30px;
     border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-icon-img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
 }
 
 .nav-button:hover {
